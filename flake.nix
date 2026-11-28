@@ -43,41 +43,28 @@
             "tui-tree-widget-0.23.0" = "sha256-rVHmuBg6x592pNBTzjVbzQ87J8HlbTAY9vz8ZPJwmYc=";
           };
         };
+
+        buildHaCrate =
+          dir:
+          let
+            cargoTOML = pkgs.lib.importTOML "${src}/crates/${dir}/Cargo.toml";
+            inherit rust;
+          in
+          rust.buildRustPackage {
+            pname = cargoTOML.package.name;
+            version = cargoTOML.package.version;
+
+            inherit src cargoLock;
+
+            meta = {
+              inherit (cargoTOML.package) description homepage;
+              maintainers = cargoTOML.package.authors;
+            };
+          };
       in
       {
-        defaultPackage =
-          let
-            cargoTOML = pkgs.lib.importTOML "${src}/crates/text-widget/Cargo.toml";
-            inherit rust;
-          in
-          rust.buildRustPackage {
-            pname = cargoTOML.package.name;
-            version = cargoTOML.package.version;
-
-            inherit src cargoLock;
-
-            meta = {
-              inherit (cargoTOML.package) description homepage;
-              maintainers = cargoTOML.package.authors;
-            };
-          };
-
-        ui =
-          let
-            cargoTOML = pkgs.lib.importTOML "${src}/crates/ui/Cargo.toml";
-            inherit rust;
-          in
-          rust.buildRustPackage {
-            pname = cargoTOML.package.name;
-            version = cargoTOML.package.version;
-
-            inherit src cargoLock;
-
-            meta = {
-              inherit (cargoTOML.package) description homepage;
-              maintainers = cargoTOML.package.authors;
-            };
-          };
+        defaultPackage = buildHaCrate "text-widget";
+        ui = buildHaCrate "ui";
 
         devShells.default = pkgs.mkShell {
           name = "ha";
