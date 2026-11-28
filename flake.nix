@@ -22,8 +22,10 @@
     flake-utils.lib.eachDefaultSystem (
       system:
       let
-        overlays = [ (import rust-overlay) ];
-        pkgs = import nixpkgs { inherit system overlays; };
+        pkgs = import nixpkgs {
+          inherit system;
+          overlays = [ (import rust-overlay) ];
+        };
         rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
         rust = pkgs.makeRustPlatform {
           cargo = rustToolchain;
@@ -46,10 +48,9 @@
         #### text widget package                                        ####
         ####################################################################
         text-widget =
-          with pkgs;
           let
-            cargoTOML = lib.importTOML "${src}/crates/text-widget/Cargo.toml";
-            inherit rustToolchain rust;
+            cargoTOML = pkgs.lib.importTOML "${src}/crates/text-widget/Cargo.toml";
+            inherit rust;
           in
           rust.buildRustPackage {
             pname = cargoTOML.package.name;
@@ -67,10 +68,9 @@
         #### ui package                                                 ####
         ####################################################################
         ui =
-          with pkgs;
           let
-            cargoTOML = lib.importTOML "${src}/crates/ui/Cargo.toml";
-            inherit rustToolchain rust;
+            cargoTOML = pkgs.lib.importTOML "${src}/crates/ui/Cargo.toml";
+            inherit rust;
           in
           rust.buildRustPackage {
             pname = cargoTOML.package.name;
@@ -88,11 +88,10 @@
         #### dev shell                                                  ####
         ####################################################################
         devShell =
-          with pkgs;
-          mkShell {
+          pkgs.mkShell {
             name = "ha";
             inputsFrom = [ text-widget ];
-            RUST_SRC_PATH = "${rustPlatform.rustLibSrc}";
+            RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
             CARGO_TERM_COLOR = "always";
           };
       in
