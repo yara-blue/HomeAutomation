@@ -43,11 +43,9 @@
             "tui-tree-widget-0.23.0" = "sha256-rVHmuBg6x592pNBTzjVbzQ87J8HlbTAY9vz8ZPJwmYc=";
           };
         };
-
-        ####################################################################
-        #### text widget package                                        ####
-        ####################################################################
-        text-widget =
+      in
+      {
+        defaultPackage =
           let
             cargoTOML = pkgs.lib.importTOML "${src}/crates/text-widget/Cargo.toml";
             inherit rust;
@@ -64,9 +62,6 @@
             };
           };
 
-        ####################################################################
-        #### ui package                                                 ####
-        ####################################################################
         ui =
           let
             cargoTOML = pkgs.lib.importTOML "${src}/crates/ui/Cargo.toml";
@@ -84,21 +79,12 @@
             };
           };
 
-        ####################################################################
-        #### dev shell                                                  ####
-        ####################################################################
-        devShell =
-          pkgs.mkShell {
-            name = "ha";
-            inputsFrom = [ text-widget ];
-            RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
-            CARGO_TERM_COLOR = "always";
-          };
-      in
-      {
-        ui = ui;
-        devShells.default = devShell;
-        defaultPackage = text-widget;
+        devShells.default = pkgs.mkShell {
+          name = "ha";
+          inputsFrom = [ self.text-widget ];
+          RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+          CARGO_TERM_COLOR = "always";
+        };
       }
     )
     // {
