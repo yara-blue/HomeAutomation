@@ -48,5 +48,16 @@ in
         Group = cfg.group;
       };
     };
+
+    users.users = lib.optionalAttrs (cfg.user == "ha") {
+      ha = {
+        group = cfg.group;
+        isSystemUser = true;
+      };
+    };
+
+    users.groups = lib.optionalAttrs (cfg.group == "ha") {
+      ha = { };
+    };
   };
 }
