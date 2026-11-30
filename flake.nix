@@ -63,6 +63,7 @@
             };
 
             meta = {
+              mainProgram = crateTOML.package.name;
               description = workspaceTOML.workspace.description;
               maintainers = workspaceTOML.workspace.package.authors;
             };
