@@ -30,8 +30,8 @@
         buildHaCrate =
           dir:
           let
-            src = ./.;
-            cargoTOML = pkgs.lib.importTOML "${src}/crates/${dir}/Cargo.toml";
+            workspaceRoot = ./.;
+            crateTOML = pkgs.lib.importTOML "${workspaceRoot}/crates/${dir}/Cargo.toml";
             rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
             rust = pkgs.makeRustPlatform {
               cargo = rustToolchain;
@@ -39,11 +39,13 @@
             };
           in
           rust.buildRustPackage {
-            pname = cargoTOML.package.name;
-            version = cargoTOML.package.version;
-            inherit src;
+            pname = crateTOML.package.name;
+            version = crateTOML.package.version;
+            src = workspaceRoot;
+            cargoBuildFlags = [ "--package" crateTOML.package.name ];
+            cargoTestFlags = [ "--package" crateTOML.package.name ];
             cargoLock = {
-              lockFile = "${src}/Cargo.lock";
+              lockFile = "${workspaceRoot}/Cargo.lock";
               outputHashes = {
                 "bme280-0.5.1" = "sha256-EV1V6XeYxjoIwI/mzTJp1CZriYKucCr14SkRWC8DaLE=";
                 "byteseries-0.7.1" = "sha256-Gz+uj56L5iCL6gHSEq9uFYLKYUaMXKkhWx8RhNKH77c=";
@@ -54,13 +56,17 @@
             };
 
             meta = {
-              inherit (cargoTOML.package) description homepage;
-              maintainers = cargoTOML.package.authors;
+              inherit (crateTOML.package) description homepage;
+              maintainers = crateTOML.package.authors;
             };
           };
       in
       {
         defaultPackage = buildHaCrate "text-widget";
+        brain = buildHaCrate "brain";
+        data-server = buildHaCrate "data-server";
+        data-store = buildHaCrate "data-store";
+        log-store = buildHaCrate "log-store";
         ui = buildHaCrate "ui";
 
         devShells.default = pkgs.mkShell {
@@ -74,6 +80,10 @@
     // {
       overlays.default = _: prev: {
         text-widget = self.defaultPackage.${prev.system};
+        brain = self.brain.${prev.system};
+        data-server = self.data-server.${prev.system};
+        data-store = self.data-store.${prev.system};
+        log-store = self.log-store.${prev.system};
         ui = self.ui.${prev.system};
       };
     };
