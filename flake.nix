@@ -42,8 +42,14 @@
             pname = crateTOML.package.name;
             version = crateTOML.package.version;
             src = workspaceRoot;
-            cargoBuildFlags = [ "--package" crateTOML.package.name ];
-            cargoTestFlags = [ "--package" crateTOML.package.name ];
+            cargoBuildFlags = [
+              "--package"
+              crateTOML.package.name
+            ];
+            cargoTestFlags = [
+              "--package"
+              crateTOML.package.name
+            ];
             cargoLock = {
               lockFile = "${workspaceRoot}/Cargo.lock";
               outputHashes = {
@@ -75,6 +81,7 @@
           RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
           CARGO_TERM_COLOR = "always";
         };
+
       }
     )
     // {
@@ -86,5 +93,12 @@
         log-store = self.log-store.${prev.system};
         ui = self.ui.${prev.system};
       };
+
+      nixosModules.default =
+        { ... }:
+        {
+          imports = [ ./module.nix ];
+          nixpkgs.overlays = [ self.overlays.default ];
+        };
     };
 }
