@@ -32,6 +32,7 @@
           let
             workspaceRoot = ./.;
             crateTOML = pkgs.lib.importTOML "${workspaceRoot}/crates/${dir}/Cargo.toml";
+            workspaceTOML = pkgs.lib.importTOML "${workspaceRoot}/Cargo.toml";
             rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
             rust = pkgs.makeRustPlatform {
               cargo = rustToolchain;
@@ -62,8 +63,8 @@
             };
 
             meta = {
-              inherit (crateTOML.package) description homepage;
-              maintainers = crateTOML.package.authors;
+              description = workspaceTOML.workspace.description;
+              maintainers = workspaceTOML.workspace.package.authors;
             };
           };
       in
