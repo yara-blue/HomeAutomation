@@ -42,7 +42,7 @@ reserve-port = "2.2.0"
 rust-version = "1.91"
 edition = "2021"
 license = "GPLv3"
-authors = ["David Kleingeld & Eva van Houten"]
+authors = ["Yara Kleingeld & Eva van Houten"]
 
 [profile.release-with-debug]
 inherits = "release"
