@@ -24,6 +24,10 @@ in
           type = lib.types.package;
           default = pkgs.data-store;
         };
+        log-store = lib.mkOption {
+          type = lib.types.package;
+          default = pkgs.log-store;
+        };
       };
       user = lib.mkOption {
         type = lib.types.str;
@@ -57,9 +61,17 @@ in
         type = lib.types.str;
         default = "data";
       };
+      logDir = lib.mkOption {
+        type = lib.types.str;
+        default = "sensor-logs";
+      };
       dataStoreClientPort = lib.mkOption {
         type = lib.types.str;
         default = "1236";
+      };
+      logStoreClientPort = lib.mkOption {
+        type = lib.types.str;
+        default = "1237";
       };
     };
   };
@@ -118,6 +130,25 @@ in
         Type = "simple";
         WorkingDirectory = "/home/ha";
         ExecStart = "${lib.getExe cfg.package.data-store} --data-dir ${cfg.dataDir} run --data-server 127.0.0.1:${cfg.dataServerSubscribePort} --client-port ${cfg.dataStoreClientPort}";
+        User = cfg.user;
+        Group = cfg.group;
+      };
+    };
+
+    systemd.services.ha-log-store = {
+      description = "Home automation log store";
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      wantedBy = [ "multi-user.target" ];
+
+      environment = {
+        RUST_BACKTRACE = "0";
+        RUST_LOG = "info";
+      };
+      serviceConfig = {
+        Type = "simple";
+        WorkingDirectory = "/home/ha";
+        ExecStart = "${lib.getExe cfg.package.log-store} --data-server 127.0.0.1:${cfg.dataServerSubscribePort} --client-port ${cfg.logStoreClientPort} --log-dir ${cfg.logDir}";
         User = cfg.user;
         Group = cfg.group;
       };
