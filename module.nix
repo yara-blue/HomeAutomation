@@ -20,6 +20,10 @@ in
           type = lib.types.package;
           default = pkgs.brain;
         };
+        data-store = lib.mkOption {
+          type = lib.types.package;
+          default = pkgs.data-store;
+        };
       };
       user = lib.mkOption {
         type = lib.types.str;
@@ -41,13 +45,21 @@ in
         type = lib.types.str;
         default = "127.0.0.1";
       };
-      dataUpdateAddr = lib.mkOption {
+      dataServerUpdateAddr = lib.mkOption {
         type = lib.types.str;
         default = "0.0.0.0:1234";
       };
-      dataSubscribePort = lib.mkOption {
+      dataServerSubscribePort = lib.mkOption {
         type = lib.types.str;
         default = "1235";
+      };
+      dataDir = lib.mkOption {
+        type = lib.types.str;
+        default = "data";
+      };
+      dataStoreClientPort = lib.mkOption {
+        type = lib.types.str;
+        default = "1236";
       };
     };
   };
@@ -65,7 +77,7 @@ in
       };
       serviceConfig = {
         Type = "simple";
-        ExecStart = "${lib.getExe cfg.package.data-server} --update-addr ${cfg.dataUpdateAddr} --subscribe-addr 0.0.0.0:${cfg.dataSubscribePort}";
+        ExecStart = "${lib.getExe cfg.package.data-server} --update-addr ${cfg.dataServerUpdateAddr} --subscribe-addr 0.0.0.0:${cfg.dataServerSubscribePort}";
         User = cfg.user;
         Group = cfg.group;
       };
@@ -84,9 +96,28 @@ in
       serviceConfig = {
         Type = "simple";
         WorkingDirectory = "/home/ha";
-        ExecStart = "${lib.getExe cfg.package.brain} --data-server 127.0.0.1:${cfg.dataSubscribePort} --mpd-ip ${cfg.mpdIp} --http-port ${cfg.httpPort} --mqtt-ip ${cfg.mqttIp}";
+        ExecStart = "${lib.getExe cfg.package.brain} --data-server 127.0.0.1:${cfg.dataServerSubscribePort} --mpd-ip ${cfg.mpdIp} --http-port ${cfg.httpPort} --mqtt-ip ${cfg.mqttIp}";
         StartLimitBurst = 2;
         Restart = "always";
+        User = cfg.user;
+        Group = cfg.group;
+      };
+    };
+
+    systemd.services.ha-data-store = {
+      description = "Home automation data store";
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      wantedBy = [ "multi-user.target" ];
+
+      environment = {
+        RUST_BACKTRACE = "0";
+        RUST_LOG = "warn";
+      };
+      serviceConfig = {
+        Type = "simple";
+        WorkingDirectory = "/home/ha";
+        ExecStart = "${lib.getExe cfg.package.data-store} --data-dir ${cfg.dataDir} run --data-server 127.0.0.1:${cfg.dataServerSubscribePort} --client-port ${cfg.dataStoreClientPort}";
         User = cfg.user;
         Group = cfg.group;
       };
