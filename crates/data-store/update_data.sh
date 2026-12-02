@@ -9,16 +9,16 @@ function download_and_export_to_csv {
 	fi
 
 	if [ ! -d data ]; then 
-		ssh sgc -q <<- ENDSSH
+		ssh asgard -q <<- ENDSSH
 			set -e
 			sudo systemctl stop data-store
 			cd /home/ha
 			sudo tar -czf data.tar.gz data
-			sudo chown david:david data.tar.gz
+			sudo chown yara:users data.tar.gz
 			cp data.tar.gz /tmp/data.tar.gz
 		ENDSSH
 
-		rsync sgc:/tmp/data.tar.gz .
+		rsync asgard:/tmp/data.tar.gz .
 		tar -xzf data.tar.gz
 	else 
 		echo "data directory already exists, skipping fetch data from server"
@@ -39,9 +39,9 @@ function import_from_csv_and_upload {
 		echo "data_updated.tar.gz already exists skipping importing"
 	fi
 
-	rsync $(pwd)/data_updated.tar.gz sgc:/tmp/
+	rsync $(pwd)/data_updated.tar.gz asgard:/tmp/
 
-	result=$(ssh sgc -q <<- ENDSSH
+	result=$(ssh asgard -q <<- ENDSSH
 	set -e
 	if [ -d /home/ha/data ]; then
 		sudo mv /home/ha/data{,_backup}
@@ -59,12 +59,12 @@ function import_from_csv_and_upload {
 		exit
 	fi
 
-	ssh sgc -q <<- ENDSSH
+	ssh asgard -q <<- ENDSSH
 	sudo systemctl start data-store
 	ENDSSH
 
 	sleep 5
-	ssh sgc -q <<- ENDSSH
+	ssh asgard -q <<- ENDSSH
 	sudo systemctl status data-store
 	ENDSSH
 }

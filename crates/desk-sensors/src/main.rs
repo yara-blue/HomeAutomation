@@ -17,7 +17,7 @@ mod sensors;
 struct Cli {
     /// Where to send the data on the local system
     #[arg(short, long("data-server"), 
-        default_value = "sgc:1234", value_parser = resolve_socketaddr)]
+        default_value = "asgard:1234", value_parser = resolve_socketaddr)]
     data_server: SocketAddr,
     /// Is this the pi in the large bedroom or small bedroom?
     #[arg(short, long)]

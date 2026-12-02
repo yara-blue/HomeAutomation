@@ -13,7 +13,7 @@ Environment="RUST_BACKTRACE=1"
 Environment="RUST_LOG=nusb=warn,info"
 ExecStart=/usr/bin/desk-sensors \
   --bedroom small \
-  --data-server sgc:1234
+  --data-server asgard:1234
 ExecStop=/bin/kill -s SIGKILL $MAINPID
 
 [Install]

@@ -12,7 +12,7 @@ SupplementaryGroups=plugdev
 Environment="RUST_BACKTRACE=1"
 Environment="RUST_LOG=nusb=warn,info"
 ExecStart=/usr/bin/usb-bridge \
-  --data-server sgc:1234 \
+  --data-server asgard:1234 \
   --serial-number 87244
 ExecStop=/bin/kill -s SIGKILL $MAINPID
 
