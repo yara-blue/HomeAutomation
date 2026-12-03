@@ -19,27 +19,34 @@
       flake-utils,
       rust-overlay,
     }:
-    flake-utils.lib.eachDefaultSystem (
-      system:
-      let
-        pkgs = import nixpkgs {
-          inherit system;
-          overlays = [ (import rust-overlay) ];
-        };
+    let
+      pkgs = import nixpkgs {
+        system = "x86_64-linux";
+        overlays = [ (import rust-overlay) ];
+      };
 
-        buildHaCrate =
-          dir:
-          let
-            workspaceRoot = ./.;
-            crateTOML = pkgs.lib.importTOML "${workspaceRoot}/crates/${dir}/Cargo.toml";
-            workspaceTOML = pkgs.lib.importTOML "${workspaceRoot}/Cargo.toml";
-            rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
-            rust = pkgs.makeRustPlatform {
-              cargo = rustToolchain;
-              rustc = rustToolchain;
-            };
-          in
-          rust.buildRustPackage {
+      buildHaCrate =
+        dir: aarch64:
+        let
+          workspaceRoot = ./.;
+          crateTOML = pkgs.lib.importTOML "${workspaceRoot}/crates/${dir}/Cargo.toml";
+          workspaceTOML = pkgs.lib.importTOML "${workspaceRoot}/Cargo.toml";
+
+          rightPkgs = if aarch64 then pkgs.pkgsCross.aarch64-multiplatform-musl else pkgs;
+
+          rustToolchain = rightPkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+          rightRustToolchain =
+            if aarch64 then
+              rustToolchain.override { targets = [ "aarch64-unknown-linux-musl" ]; }
+            else
+              rustToolchain;
+          rust = rightPkgs.makeRustPlatform {
+            cargo = rightRustToolchain;
+            rustc = rightRustToolchain;
+          };
+        in
+        rust.buildRustPackage (
+          {
             pname = crateTOML.package.name;
             version = crateTOML.package.version;
             src = workspaceRoot;
@@ -67,33 +74,39 @@
               description = workspaceTOML.workspace.description;
               maintainers = workspaceTOML.workspace.package.authors;
             };
-          };
-      in
-      {
-        defaultPackage = buildHaCrate "text-widget";
-        brain = buildHaCrate "brain";
-        data-server = buildHaCrate "data-server";
-        data-store = buildHaCrate "data-store";
-        log-store = buildHaCrate "log-store";
-        ui = buildHaCrate "ui";
+          }
+          // pkgs.lib.optionalAttrs aarch64 {
+            # CARGO_BUILD_TARGET = "aarch64-unknown-linux-musl";
+            doCheck = false;
+          }
+        );
+    in
+    {
+      defaultPackage = buildHaCrate "text-widget" false;
+      brain = buildHaCrate "brain" false;
+      data-server = buildHaCrate "data-server" false;
+      data-store = buildHaCrate "data-store" false;
+      log-store = buildHaCrate "log-store" false;
+      ui = buildHaCrate "ui" false;
+      usb-bridge = buildHaCrate "usb-bridge" true;
 
-        devShells.default = pkgs.mkShell {
-          name = "ha";
-          inputsFrom = [ self.text-widget ];
-          RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
-          CARGO_TERM_COLOR = "always";
-        };
+      devShells.default = pkgs.mkShell {
+        name = "ha";
+        inputsFrom = [ self.text-widget ];
+        RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+        CARGO_TERM_COLOR = "always";
+      };
 
-      }
-    )
-    // {
       overlays.default = _: prev: {
-        text-widget = self.defaultPackage.${prev.system};
-        brain = self.brain.${prev.system};
-        data-server = self.data-server.${prev.system};
-        data-store = self.data-store.${prev.system};
-        log-store = self.log-store.${prev.system};
-        ui = self.ui.${prev.system};
+        # For x86_64
+        text-widget = self.defaultPackage;
+        brain = self.brain;
+        data-server = self.data-server;
+        data-store = self.data-store;
+        log-store = self.log-store;
+        ui = self.ui;
+        # For aarch64
+        usb-bridge = self.usb-bridge;
       };
 
       nixosModules.default =
