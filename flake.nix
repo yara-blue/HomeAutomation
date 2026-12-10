@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
     fenix = {
       url = "github:nix-community/fenix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -14,7 +13,6 @@
     {
       self,
       nixpkgs,
-      flake-utils,
       fenix,
     }:
     let
@@ -35,14 +33,9 @@
             file = ./rust-toolchain.toml;
             sha256 = "sha256-SDu4snEWjuZU475PERvu+iO50Mi39KVjqCeJeNvpguU=";
           };
-          rightRustToolchain =
-            # if aarch64 then
-            #   rustToolchain.override { targets = [ "aarch64-unknown-linux-musl" ]; }
-            # else
-              rustToolchain;
           rust = rightPkgs.makeRustPlatform {
-            cargo = rightRustToolchain;
-            rustc = rightRustToolchain;
+            cargo = rustToolchain;
+            rustc = rustToolchain;
           };
         in
         rust.buildRustPackage (
@@ -82,7 +75,8 @@
         );
     in
     {
-      defaultPackage = buildHaCrate "text-widget" false;
+      defaultPackage.x86_64-linux = self.text-widget;
+      text-widget = buildHaCrate "text-widget" false;
       brain = buildHaCrate "brain" false;
       data-server = buildHaCrate "data-server" false;
       data-store = buildHaCrate "data-store" false;
