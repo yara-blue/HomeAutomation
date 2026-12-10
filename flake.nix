@@ -4,11 +4,9 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-      };
+    fenix = {
+      url = "github:nix-community/fenix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -17,12 +15,11 @@
       self,
       nixpkgs,
       flake-utils,
-      rust-overlay,
+      fenix,
     }:
     let
       pkgs = import nixpkgs {
         system = "x86_64-linux";
-        overlays = [ (import rust-overlay) ];
       };
 
       buildHaCrate =
@@ -34,11 +31,14 @@
 
           rightPkgs = if aarch64 then pkgs.pkgsCross.aarch64-multiplatform-musl else pkgs;
 
-          rustToolchain = rightPkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+          rustToolchain = fenix.packages.x86_64-linux.fromToolchainFile {
+            file = ./rust-toolchain.toml;
+            sha256 = "sha256-SDu4snEWjuZU475PERvu+iO50Mi39KVjqCeJeNvpguU=";
+          };
           rightRustToolchain =
-            if aarch64 then
-              rustToolchain.override { targets = [ "aarch64-unknown-linux-musl" ]; }
-            else
+            # if aarch64 then
+            #   rustToolchain.override { targets = [ "aarch64-unknown-linux-musl" ]; }
+            # else
               rustToolchain;
           rust = rightPkgs.makeRustPlatform {
             cargo = rightRustToolchain;
@@ -76,7 +76,7 @@
             };
           }
           // pkgs.lib.optionalAttrs aarch64 {
-            # CARGO_BUILD_TARGET = "aarch64-unknown-linux-musl";
+            CARGO_BUILD_TARGET = "aarch64-unknown-linux-musl";
             doCheck = false;
           }
         );

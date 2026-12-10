@@ -8,3 +8,4 @@ components = [
   "rust-analyzer",
   "rust-src",
 ]
+targets = [ "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-musl" ]
