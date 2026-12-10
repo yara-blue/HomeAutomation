@@ -18,15 +18,15 @@ use ui::Fetch;
 #[command(about = "View sensor values")]
 struct Cli {
     /// Server where we can subscribe for sensor data updates
-    #[arg(short, long, default_value_t = SocketAddr::from(([192,168,1,43], 1235)))]
+    #[arg(short, long, default_value_t = SocketAddr::from(([192,168,1,15], 1235)))]
     data_server: SocketAddr,
 
     /// Server where we can fetch historical sensor data
-    #[arg(short='s', long, default_value_t = SocketAddr::from(([192,168,1,43], 1236)))]
+    #[arg(short='s', long, default_value_t = SocketAddr::from(([192,168,1,15], 1236)))]
     data_store: SocketAddr,
 
     /// Server where we can fetch logs and timing information
-    #[arg(short, long, default_value_t = SocketAddr::from(([192,168,1,43], 1237)))]
+    #[arg(short, long, default_value_t = SocketAddr::from(([192,168,1,15], 1237)))]
     log_store: SocketAddr,
 }
 

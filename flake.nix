@@ -84,6 +84,7 @@
       log-store = buildHaCrate "log-store" false;
       ui = buildHaCrate "ui" false;
       usb-bridge = buildHaCrate "usb-bridge" true;
+      desk-sensors = buildHaCrate "desk-sensors" true;
 
       devShells.default = pkgs.mkShell {
         name = "ha";
@@ -102,6 +103,7 @@
         ui = self.ui;
         # For aarch64
         usb-bridge = self.usb-bridge;
+        desk-sensors = self.desk-sensors;
       };
 
       nixosModules.default =

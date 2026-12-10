@@ -4,7 +4,7 @@ set -e
 BUILD_ARG=--release
 NAME=desk-sensors
 
-cargo build --target=aarch64-unknown-linux-musl $BUILD_ARG
+nix build .#$NAME
 
 for server in "atlantis"; do
 	if [ $server == "atlantis" ]; then 
@@ -14,7 +14,7 @@ for server in "atlantis"; do
 	fi
 
 	rsync -vh --progress \
-	  ../../target/aarch64-unknown-linux-musl/release/$NAME \
+	  result/bin/$NAME \
 	  $server:/tmp/
 	rsync -vh --progress \
 	  $NAME.service \

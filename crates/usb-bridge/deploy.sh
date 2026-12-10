@@ -4,11 +4,11 @@ set -e
 BUILD_ARG=--release
 NAME=usb-bridge
 
-cargo build --target=aarch64-unknown-linux-musl $BUILD_ARG
+nix build .#$NAME
 
 for server in "atlantis"; do
 	rsync -vh --progress \
-	  ../../target/aarch64-unknown-linux-musl/release/$NAME \
+	  result/bin/$NAME \
 	  $server:/tmp/
 	rsync -vh --progress \
 	  $NAME.service \
