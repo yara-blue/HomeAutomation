@@ -70,6 +70,7 @@
           }
           // pkgs.lib.optionalAttrs aarch64 {
             CARGO_BUILD_TARGET = "aarch64-unknown-linux-musl";
+            RUSTFLAGS = "-C relocation-model=static";
             doCheck = false;
           }
         );
