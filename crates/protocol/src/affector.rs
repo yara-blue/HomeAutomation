@@ -25,6 +25,9 @@ pub mod tree;
     Hash,
 )]
 #[strum_discriminants(derive(Hash))]
+// TODO: replace with struct Affector { room, node, AffectorValue }
+// where AffectorValue contains all leaf variants
+// and rename to Action/Effect
 pub enum Affector {
     LargeBedroom(large_bedroom::Affector),
     SmallBedroom(small_bedroom::Affector),

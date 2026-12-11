@@ -16,6 +16,8 @@ use crate::{large_bedroom, small_bedroom, Affector, Reading};
     Eq,
     Hash,
 )]
+// TODO: make one big enum with all unique devices,
+// similar/connected to AffectorValue
 pub enum Device {
     LargeBedroom(large_bedroom::Device),
     SmallBedroom(small_bedroom::Device),

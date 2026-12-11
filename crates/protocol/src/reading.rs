@@ -23,10 +23,11 @@ pub mod tree;
 )]
 #[strum_discriminants(derive(Hash))]
 #[repr(u8)]
+// TODO: change to be a struct of room + node + sensor reading
+// connect to Device enum
 pub enum Reading {
     LargeBedroom(large_bedroom::Reading) = 0,
     SmallBedroom(small_bedroom::Reading) = 1,
-    // Test,
 }
 
 #[cfg(feature = "alloc")]

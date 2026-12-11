@@ -15,6 +15,8 @@ use crate::{large_bedroom, small_bedroom, Device};
     PartialEq,
     Eq,
 )]
+// TODO: replace all child Error types with one enum/struct
+// (all leaves contain the same exact variants)
 pub enum Error {
     LargeBedroom(large_bedroom::Error),
     SmallBedroom(small_bedroom::Error),
