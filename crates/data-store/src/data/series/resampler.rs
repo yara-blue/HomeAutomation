@@ -42,7 +42,6 @@ impl byteseries::Encoder for Resampler {
     type Item = smallvec::SmallVec<f32, 8>;
 
     // PERF: should probably take a &mut[u8] instead of returning vec
-    // <dvdsk noreply@davidsk.dev>
     fn encode_item(&mut self, item: &Self::Item) -> Vec<u8> {
         let mut encoded = vec![0u8; self.payload_size];
         for (field, item) in self.fields.iter().zip(item) {

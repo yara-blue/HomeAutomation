@@ -231,7 +231,7 @@ dependencies = [
 [[package]]
 name = "bme280"
 version = "0.5.1"
-source = "git+https://github.com/dvdsk/bme280-rs#a147bfc93d73a827616121f194972d6cc9cb3d11"
+source = "git+https://github.com/yara-blue/bme280-rs#a147bfc93d73a827616121f194972d6cc9cb3d11"
 dependencies = [
  "derive_more",
  "embedded-hal",
@@ -299,7 +299,7 @@ checksum = "d71b6127be86fdcfddb610f7182ac57211d4b18a3e9c82eb2d17662f2227ad6a"
 [[package]]
 name = "byteseries"
 version = "0.7.1"
-source = "git+https://github.com/dvdsk/byteseries?rev=a9da72e9585e5f5a8cc3cf543d6ca2561ad7007a#a9da72e9585e5f5a8cc3cf543d6ca2561ad7007a"
+source = "git+https://github.com/yara-blue/byteseries?rev=a9da72e9585e5f5a8cc3cf543d6ca2561ad7007a#a9da72e9585e5f5a8cc3cf543d6ca2561ad7007a"
 dependencies = [
  "arraydeque",
  "itertools 0.13.0",
@@ -752,7 +752,7 @@ dependencies = [
 [[package]]
 name = "dbstruct"
 version = "0.6.0"
-source = "git+https://github.com/dvdsk/dbstruct#5ecca3460f19f34e816ae50f7b199c15f1b21b02"
+source = "git+https://github.com/yara-blue/dbstruct#e4e20076979b7eadc0f45ebc50171f3559bea70b"
 dependencies = [
  "bincode 2.0.1",
  "dbstruct-derive",
@@ -765,7 +765,7 @@ dependencies = [
 [[package]]
 name = "dbstruct-derive"
 version = "0.4.0"
-source = "git+https://github.com/dvdsk/dbstruct#5ecca3460f19f34e816ae50f7b199c15f1b21b02"
+source = "git+https://github.com/yara-blue/dbstruct#e4e20076979b7eadc0f45ebc50171f3559bea70b"
 dependencies = [
  "itertools 0.14.0",
  "proc-macro-error",
@@ -3662,7 +3662,7 @@ dependencies = [
 [[package]]
 name = "tui-tree-widget"
 version = "0.23.0"
-source = "git+https://github.com/dvdsk/tui-rs-tree-widget#3bd3eeb0261fc7b64c04b5b6a63c9acdad234dc4"
+source = "git+https://github.com/yara-blue/tui-rs-tree-widget#3bd3eeb0261fc7b64c04b5b6a63c9acdad234dc4"
 dependencies = [
  "ratatui",
  "unicode-width 0.2.0",

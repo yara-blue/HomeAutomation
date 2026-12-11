@@ -104,7 +104,7 @@ async fn update(system: &mut RestrictedSystem, state: &State) -> Option<State> {
         State::Off => {
             system.all_lamps_off().await;
             /* TODO: make states have destructors, maybe even remove enum in
-             * favor of polymorphism? <dvdsk noreply@davidsk.dev> */
+             * favor of polymorphism?
         }
         State::Normal => {
             let (new_ct, new_bri) = optimal_ct_bri();

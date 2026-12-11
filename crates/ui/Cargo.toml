@@ -13,7 +13,7 @@ color-eyre = { workspace = true }
 crossterm = "0.28"
 hdrhistogram = "7.5"
 ratatui = "0.29"
-tui-tree-widget = { version = "0.23.0", git = "https://github.com/dvdsk/tui-rs-tree-widget" }
+tui-tree-widget = { version = "0.23.0", git = "https://github.com/yara-blue/tui-rs-tree-widget" }
 clap = { workspace = true }
 
 tokio =  { workspace = true, features = ["macros"] }

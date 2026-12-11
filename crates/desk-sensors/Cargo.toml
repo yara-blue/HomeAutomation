@@ -7,7 +7,7 @@ authors.workspace = true
 
 [dependencies]
 linux-embedded-hal = "0.4"
-bme280 = { version = "0.5", git = "https://github.com/dvdsk/bme280-rs", features = ["postcard", "serde", "with_std"] }
+bme280 = { version = "0.5", git = "https://github.com/yara-blue/bme280-rs", features = ["postcard", "serde", "with_std"] }
 
 data-server = { workspace = true }
 protocol = { workspace = true, features = ["alloc"] }

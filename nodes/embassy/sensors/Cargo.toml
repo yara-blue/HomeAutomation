@@ -20,9 +20,9 @@ embedded-hal = "1.0.0"
 embedded-hal-async = "1.0"
 
 # sensors
-bosch-bme680 = { version = "1.0.2", path = "/home/david/Documents/async-bosch-bme680" }
-max44009 = { version = "0.2", git = "https://github.com/dvdsk/max44009-rs" }
-sht31 = { version = "0.3.0", git = "https://github.com/dvdsk/SHT31-rs", features = ["postcard"] }
-mhzx = { version = "0.3.0", path = "/home/david/tmp/mh-zx-driver", features = ["serde", "postcard"] }
-sps30-async = { version = "0.3.0", path = "/home/david/tmp/sps30", features = ["serde", "postcard"] }
-nau7802-async = { path = "/home/david/tmp/nau7802-rs", features = ["serde", "postcard", "defmt"] }
+bosch-bme680 = { version = "1.0.2", git = "https://github.com/yara-blue/async-bosch-bme680" }
+max44009 = { version = "0.2", git = "https://github.com/yara-blue/max44009-rs" }
+sht31 = { version = "0.3.0", git = "https://github.com/yara-blue/SHT31-rs", features = ["postcard"] }
+mhzx = { version = "0.3.0", git = "https://github.com/yara-blue/mhzx", features = ["serde", "postcard"] }
+sps30-async = { version = "0.3.0", git = "https://github.com/yara-blue/sps30-async", features = ["serde", "postcard"] }
+nau7802-async = { git = "https://github.com/yara-blue/nau7802-rs", features = ["serde", "postcard", "defmt"] }

@@ -766,7 +766,7 @@ checksum = "a7a70ba024b9dc04c27ea2f0c0548feb474ec5c54bba33a7f72f873a39d07b24"
 [[package]]
 name = "max44009"
 version = "0.2.0"
-source = "git+https://github.com/dvdsk/max44009-rs#7b7df2e3173476c250fca3eb242f0dd366857599"
+source = "git+https://github.com/yara-blue/max44009-rs#7b7df2e3173476c250fca3eb242f0dd366857599"
 dependencies = [
  "defmt",
  "embedded-hal-async",
@@ -1024,7 +1024,7 @@ dependencies = [
 [[package]]
 name = "sht31"
 version = "0.3.1"
-source = "git+https://github.com/dvdsk/SHT31-rs#a7b6bd94fb137e16bf326eff5fb591624369a2cf"
+source = "git+https://github.com/yara-blue/SHT31-rs#a7b6bd94fb137e16bf326eff5fb591624369a2cf"
 dependencies = [
  "crc",
  "defmt",

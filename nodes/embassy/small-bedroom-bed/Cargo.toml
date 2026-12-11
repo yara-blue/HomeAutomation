@@ -4,7 +4,7 @@ version = "0.2.0"
 rust-version = "1.78"
 edition = "2021"
 license = "GPLv3"
-authors = ["David Kleingeld & Eva van Houten"]
+authors = ["Yara Kleingeld & Eva van Houten"]
 
 [dependencies]
 cortex-m.workspace = true

@@ -141,7 +141,7 @@ checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
 [[package]]
 name = "bosch-bme680"
 version = "1.0.2"
-source = "git+https://github.com/dvdsk/async-bosch-bme680#455d5d3194f137d9e0403779badc645e1bad7a05"
+source = "git+https://github.com/yara-blue/async-bosch-bme680#455d5d3194f137d9e0403779badc645e1bad7a05"
 dependencies = [
  "bitfield 0.14.0",
  "defmt",
@@ -806,7 +806,7 @@ dependencies = [
 [[package]]
 name = "max44009"
 version = "0.2.0"
-source = "git+https://github.com/dvdsk/max44009-rs#7b7df2e3173476c250fca3eb242f0dd366857599"
+source = "git+https://github.com/yara-blue/max44009-rs#7b7df2e3173476c250fca3eb242f0dd366857599"
 dependencies = [
  "defmt",
  "embedded-hal-async",
@@ -824,7 +824,7 @@ checksum = "6c8640c5d730cb13ebd907d8d04b52f55ac9a2eec55b440c8892f40d56c76c1d"
 [[package]]
 name = "mhzx"
 version = "0.3.0"
-source = "git+https://github.com/dvdsk/mhzx#08f6e7adb4ec98749fa84f24f8ff9e0e3c83d164"
+source = "git+https://github.com/yara-blue/mhzx#08f6e7adb4ec98749fa84f24f8ff9e0e3c83d164"
 dependencies = [
  "defmt",
  "embedded-io-async",
@@ -1157,7 +1157,7 @@ dependencies = [
 [[package]]
 name = "sht31"
 version = "0.3.1"
-source = "git+https://github.com/dvdsk/SHT31-rs#a7b6bd94fb137e16bf326eff5fb591624369a2cf"
+source = "git+https://github.com/yara-blue/SHT31-rs#a7b6bd94fb137e16bf326eff5fb591624369a2cf"
 dependencies = [
  "crc",
  "defmt",
@@ -1195,7 +1195,7 @@ dependencies = [
 [[package]]
 name = "sps30-async"
 version = "0.2.0"
-source = "git+https://github.com/dvdsk/sps30-async#a5e81ec034727442c048acea2e8eb07fe4be78e4"
+source = "git+https://github.com/yara-blue/sps30-async#a5e81ec034727442c048acea2e8eb07fe4be78e4"
 dependencies = [
  "defmt",
  "embedded-hal-async",
