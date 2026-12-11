@@ -35,44 +35,6 @@ pub enum Reading {
 reading::tree::all_nodes! {Reading; ReadingDiscriminants; Bed, Desk, Radiator, Airbox, DeskRight}
 
 #[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    Eq,
-    PartialEq,
-)]
-pub enum Error {
-    Bed(bed::Error),
-    Desk(desk::Error),
-    Airbox(airbox::Error),
-}
-
-impl Error {
-    #[must_use]
-    pub fn device(&self) -> Device {
-        match self {
-            Error::Bed(error) => Device::Bed(error.device()),
-            Error::Desk(error) => Device::Desk(error.device()),
-            Error::Airbox(error) => Device::Airbox(error.device()),
-        }
-    }
-}
-
-impl core::fmt::Display for Error {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        match self {
-            Error::Bed(error) => write!(f, "{error}"),
-            Error::Desk(error) => write!(f, "{error}"),
-            Error::Airbox(error) => write!(f, "{error}"),
-        }
-    }
-}
-
-#[derive(
     Clone,
     Debug,
     defmt::Format,

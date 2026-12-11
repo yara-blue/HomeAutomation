@@ -53,41 +53,6 @@ pub enum Reading {
 crate::reading::tree::all_nodes! {Reading; ReadingDiscriminants; ButtonPanel, Desk, Bed, Radiator, PortableButtonPanel}
 
 #[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    Eq,
-    PartialEq,
-)]
-pub enum Error {
-    Desk(desk::Error),
-    Bed(bed::Error),
-}
-
-impl Error {
-    #[must_use]
-    pub fn device(&self) -> Device {
-        match self {
-            Error::Desk(error) => Device::Desk(error.device()),
-            Error::Bed(error) => Device::Bed(error.device()),
-        }
-    }
-}
-
-impl core::fmt::Display for Error {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        match self {
-            Error::Desk(error) => write!(f, "{error}"),
-            Error::Bed(error) => write!(f, "{error}"),
-        }
-    }
-}
-
-#[derive(
     Clone,
     Debug,
     defmt::Format,
