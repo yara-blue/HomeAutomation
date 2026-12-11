@@ -105,7 +105,7 @@ impl SensorError {
             SensorError::Mhz14(_) => Device::Mhz14,
             SensorError::Sps30(_) => Device::Sps30,
             SensorError::Button(_) => Device::Gpio,
-            SensorError::Nau7802(_) => Device::Nau7802Right,
+            SensorError::Nau7802(_) => Device::Nau7802,
             SensorError::BmeError(_) => Device::Bme280,
             SensorError::Gpio(_) => Device::Gpio,
             // TODO: was this for large_bedroom airbox, seems wrong

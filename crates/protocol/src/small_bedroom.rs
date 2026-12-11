@@ -53,62 +53,6 @@ pub enum Reading {
 crate::reading::tree::all_nodes! {Reading; ReadingDiscriminants; ButtonPanel, Desk, Bed, Radiator, PortableButtonPanel}
 
 #[derive(
-    Clone,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    Hash,
-    PartialEq,
-    Eq,
-)]
-pub enum Device {
-    Gpio,
-    Desk(desk::Device),
-    Bed(bed::Device),
-    Radiator(radiator::Device),
-    PortableButtonPanel(portable_button_panel::Device),
-}
-
-macro_rules! tree {
-    [$($button:expr),+] => {
-        [$(crate::Reading::SmallBedroom(
-            crate::small_bedroom::Reading::ButtonPanel($button),
-        )),+]
-    };
-}
-
-impl Device {
-    /// Note the order in which the `affects_readings` occur is the order in which
-    /// they will be stored, do not change it!
-    #[must_use]
-    pub const fn info(&self) -> crate::DeviceInfo {
-        match self {
-            Device::Gpio => crate::DeviceInfo {
-                name: "Gpio",
-                affects_readings: &tree![
-                    ButtonPanel::TopLeft(Press(0)),
-                    ButtonPanel::TopMiddle(Press(0)),
-                    ButtonPanel::TopRight(Press(0)),
-                    ButtonPanel::BottomLeft(Press(0)),
-                    ButtonPanel::BottomMiddle(Press(0)),
-                    ButtonPanel::BottomRight(Press(0))
-                ],
-                affectors: &[],
-                temporal_resolution: Duration::from_millis(1),
-                min_sample_interval: Duration::from_millis(2),
-                max_sample_interval: Duration::MAX,
-            },
-            Device::Desk(device) => device.info(),
-            Device::Bed(device) => device.info(),
-            Device::Radiator(device) => device.info(),
-            Device::PortableButtonPanel(device) => device.info(),
-        }
-    }
-}
-
-#[derive(
     strum::EnumDiscriminants,
     Clone,
     Copy,

@@ -35,38 +35,6 @@ pub enum Reading {
 reading::tree::all_nodes! {Reading; ReadingDiscriminants; Bed, Desk, Radiator, Airbox, DeskRight}
 
 #[derive(
-    Clone,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    Eq,
-    PartialEq,
-    Hash,
-)]
-pub enum Device {
-    Bed(bed::Device),
-    Desk(desk::Device),
-    DeskRight(desk_right::Device),
-    Radiator(radiator::Device),
-    Airbox(airbox::Device),
-}
-
-impl Device {
-    #[must_use]
-    pub const fn info(&self) -> crate::DeviceInfo {
-        match self {
-            Self::Bed(dev) => dev.info(),
-            Self::Desk(dev) => dev.info(),
-            Self::DeskRight(dev) => dev.info(),
-            Self::Radiator(dev) => dev.info(),
-            Self::Airbox(dev) => dev.info(),
-        }
-    }
-}
-
-#[derive(
     strum::EnumDiscriminants,
     Clone,
     Copy,
