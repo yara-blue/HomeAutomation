@@ -10,27 +10,6 @@ pub mod desk;
 pub mod desk_right;
 pub mod radiator;
 
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-)]
-#[strum_discriminants(derive(Hash))]
-#[repr(u8)]
-pub enum Reading {
-    Bed(bed::Reading) = 0,
-    Desk(desk::Reading) = 1,
-    DeskRight(desk_right::Reading) = 4,
-    Radiator(radiator::Reading) = 2,
-    Airbox(airbox::Reading) = 3,
-}
-
 #[cfg(feature = "alloc")]
 reading::tree::all_nodes! {Reading; ReadingDiscriminants; Bed, Desk, Radiator, Airbox, DeskRight}
 

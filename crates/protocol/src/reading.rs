@@ -1,11 +1,12 @@
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
+use crate::pir;
+use crate::shared;
 #[cfg(feature = "alloc")]
 use crate::Device;
 #[cfg(feature = "alloc")]
 use crate::Unit;
-use crate::{large_bedroom, small_bedroom};
 
 #[cfg(feature = "alloc")]
 pub mod tree;
@@ -26,8 +27,65 @@ pub mod tree;
 // TODO: change to be a struct of room + node + sensor reading
 // connect to Device enum
 pub enum Reading {
-    LargeBedroom(large_bedroom::Reading) = 0,
-    SmallBedroom(small_bedroom::Reading) = 1,
+    Button(Button) = 0,
+    Brightness(f32) = 1,
+    Temperature(f32) = 2,
+    Humidity(f32) = 3,
+    GassResistance(f32) = 4, // In Ohm
+    Pressure(f32) = 5,
+    /// Parts per million
+    Co2(u16) = 6,
+    /// Weight on the left side of the bed
+    WeightLeft(u32) = 7,
+    /// Weight on the right side of the bed
+    WeightRight(u32) = 8,
+    /// Mass Concentration PM1.0 \[μg/m³\]
+    MassPm1_0(f32) = 9,
+    /// Mass Concentration PM2.5 \[μg/m³\]
+    MassPm2_5(f32) = 10,
+    /// Mass Concentration PM4.0 \[μg/m³\]
+    MassPm4_0(f32) = 11,
+    /// Mass Concentration PM10 \[μg/m³\]
+    MassPm10(f32) = 12,
+    /// Number Concentration PM0.5 \[#/cm³\]
+    NumberPm0_5(f32) = 13,
+    /// Number Concentration PM1.0 \[#/cm³\]
+    NumberPm1_0(f32) = 14,
+    /// Number Concentration PM2.5 \[#/cm³\]
+    NumberPm2_5(f32) = 15,
+    /// Number Concentration PM4.0 \[#/cm³\]
+    NumberPm4_0(f32) = 16,
+    /// Number Concentration PM10 \[#/cm³\]
+    NumberPm10(f32) = 17,
+    /// Typical Particle Size8 \[μm\]
+    TypicalParticleSize(f32) = 18,
+    Pir(pir::Status) = 19,
+    // Radiator
+    Heating(f32) = 20,
+    SetBy(shared::radiator::Source) = 21,
+    Setpoint(f32) = 22,
+    // Airbox
+    FanPower(f32) = 23,
+    // Ikea symfonisk
+    PlayPause,
+    TrackNext,
+    TrackPrevious,
+    VolumeUp,
+    VolumeUpHold,
+    VolumeDown,
+    VolumeDownHold,
+    Dots1InitialPress,
+    Dots1ShortRelease,
+    Dots1DoublePress,
+    Dots1LongPress,
+    Dots1LongRelease,
+    Dots2InitialPress,
+    Dots2ShortRelease,
+    Dots2DoublePress,
+    Dots2LongPress,
+    Dots2LongRelease,
+    /// Weight on the bed
+    Weight(u32),
 }
 
 #[cfg(feature = "alloc")]
@@ -81,6 +139,10 @@ impl Reading {
         }
 
         ReadingId(res)
+    }
+
+    fn info() {
+        // TODO: fill from Tree impls
     }
 }
 impl Reading {

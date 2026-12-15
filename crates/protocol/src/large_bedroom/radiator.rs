@@ -1,39 +1,14 @@
-use core::time::Duration;
-
-use postcard::experimental::max_size::MaxSize;
-use serde::{Deserialize, Serialize};
-
 #[cfg(feature = "alloc")]
 use crate::reading::tree::{Item, ItemMut, Tree};
 #[cfg(feature = "alloc")]
 use crate::reading::FloatLabelFormatter;
 #[cfg(feature = "alloc")]
 use crate::reading::Info;
-use crate::shared::{self, impl_is_same_as};
+use crate::shared::impl_is_same_as;
 #[cfg(feature = "alloc")]
 use crate::Unit;
 
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-)]
-#[strum_discriminants(derive(Hash))]
-#[repr(u8)]
-pub enum Reading {
-    Temperature(f32) = 0,
-    Heating(f32) = 1,
-    SetBy(shared::radiator::Source) = 2,
-    Setpoint(f32) = 3,
-}
-
-impl_is_same_as!{Reading; Temperature, Heating, SetBy, Setpoint}
+impl_is_same_as! {Reading; Temperature, Heating, SetBy, Setpoint}
 
 #[cfg(feature = "alloc")]
 impl Tree for Reading {

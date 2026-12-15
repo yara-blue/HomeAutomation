@@ -1,8 +1,5 @@
-use core::time::Duration;
-
 #[cfg(feature = "alloc")]
 use crate::affector::{self, Control, ControlValue};
-use crate::button::Press;
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
@@ -15,26 +12,6 @@ use crate::reading::Info;
 use crate::shared::impl_is_same_as;
 #[cfg(feature = "alloc")]
 use crate::Unit;
-
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-)]
-#[strum_discriminants(derive(Hash))]
-#[repr(u8)]
-pub enum Reading {
-    Temperature(f32) = 0,
-    Pressure(f32) = 1,
-    FanPower(f32) = 2,
-    Button(Press) = 3,
-}
 
 impl_is_same_as! {Reading; Temperature, Pressure, FanPower, Button}
 

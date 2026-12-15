@@ -1,9 +1,4 @@
-use core::time::Duration;
-
-use postcard::experimental::max_size::MaxSize;
-use serde::{Deserialize, Serialize};
-
-use crate::button::Press;
+use crate::button_enum;
 #[cfg(feature = "alloc")]
 use crate::reading::tree::{Item, Tree};
 #[cfg(feature = "alloc")]
@@ -13,7 +8,6 @@ use crate::reading::Info;
 use crate::shared::impl_is_same_as;
 #[cfg(feature = "alloc")]
 use crate::Unit;
-use crate::{button_enum, DeviceInfo};
 
 button_enum! {
     /// No these are not borg, these are buttons on a string of cat5.
@@ -28,26 +22,6 @@ button_enum! {
         ThreeOfThree,
     }
     crate::Device::LargeBedroom(crate::large_bedroom::Device::Desk(Device::Gpio));
-}
-
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-)]
-#[strum_discriminants(derive(Hash))]
-#[repr(u8)]
-pub enum Reading {
-    Temperature(f32) = 0,
-    Humidity(f32) = 1,
-    Pressure(f32) = 2,
-    Button(Button) = 3,
 }
 
 #[cfg(feature = "alloc")]

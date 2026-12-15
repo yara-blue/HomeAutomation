@@ -38,55 +38,6 @@ button_enum! {
     crate::Device::LargeBedroom(crate::large_bedroom::Device::Bed(Device::Gpio));
 }
 
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-)]
-#[strum_discriminants(derive(Hash))]
-#[repr(u8)]
-pub enum Reading {
-    Button(Button) = 0,
-    Brightness(f32) = 1,
-    Temperature(f32) = 2,
-    Humidity(f32) = 3,
-    GassResistance(f32) = 4, // In Ohm
-    Pressure(f32) = 5,
-    /// Parts per million
-    Co2(u16) = 6,
-    /// Weight on the left side of the bed
-    WeightLeft(u32) = 7,
-    /// Weight on the right side of the bed
-    WeightRight(u32) = 8,
-
-    /// Mass Concentration PM1.0 \[μg/m³\]
-    MassPm1_0(f32) = 9,
-    /// Mass Concentration PM2.5 \[μg/m³\]
-    MassPm2_5(f32) = 10,
-    /// Mass Concentration PM4.0 \[μg/m³\]
-    MassPm4_0(f32) = 11,
-    /// Mass Concentration PM10 \[μg/m³\]
-    MassPm10(f32) = 12,
-    /// Number Concentration PM0.5 \[#/cm³\]
-    NumberPm0_5(f32) = 13,
-    /// Number Concentration PM1.0 \[#/cm³\]
-    NumberPm1_0(f32) = 14,
-    /// Number Concentration PM2.5 \[#/cm³\]
-    NumberPm2_5(f32) = 15,
-    /// Number Concentration PM4.0 \[#/cm³\]
-    NumberPm4_0(f32) = 16,
-    /// Number Concentration PM10 \[#/cm³\]
-    NumberPm10(f32) = 17,
-    /// Typical Particle Size8 \[μm\]
-    TypicalParticleSize(f32) = 18,
-}
-
 #[cfg(feature = "alloc")]
 impl Tree for Reading {
     #[allow(clippy::too_many_lines)]

@@ -1,8 +1,4 @@
-use postcard::experimental::max_size::MaxSize;
-use serde::{Deserialize, Serialize};
-
 #[cfg(feature = "alloc")]
-use crate::reading::tree::{self, Tree};
 use crate::{pir, IsSameAs};
 
 crate::button_enum! {
@@ -27,24 +23,6 @@ crate::button_enum! {
         RightRightmost,
     }
     crate::Device::LargeBedroom(super::Device::DeskRight(Device));
-}
-
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-)]
-#[strum_discriminants(derive(Hash))]
-#[repr(u8)]
-pub enum Reading {
-    Button(Button),
-    Pir(pir::Status),
 }
 
 #[cfg(feature = "alloc")]

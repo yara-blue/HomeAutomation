@@ -1,8 +1,3 @@
-use core::time::Duration;
-
-use postcard::experimental::max_size::MaxSize;
-use serde::{Deserialize, Serialize};
-
 #[cfg(feature = "alloc")]
 use crate::reading::tree::{Item, ItemMut, Tree};
 #[cfg(feature = "alloc")]
@@ -12,25 +7,6 @@ use crate::reading::Info;
 use crate::shared::impl_is_same_as;
 #[cfg(feature = "alloc")]
 use crate::Unit;
-
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-)]
-#[strum_discriminants(derive(Hash))]
-#[repr(u8)]
-pub enum Reading {
-    Temperature(f32) = 0,
-    Humidity(f32) = 1,
-    Pressure(f32) = 2,
-}
 
 #[cfg(feature = "alloc")]
 impl Tree for Reading {

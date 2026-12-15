@@ -1,11 +1,8 @@
-use core::time::Duration;
-
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "alloc")]
 use crate::affector;
-use crate::button::Press;
 
 pub mod bed;
 pub mod desk;
@@ -27,26 +24,6 @@ crate::button_enum! {
         BottomRight,
     }
     crate::Device::SmallBedroom(crate::small_bedroom::Device::Gpio);
-}
-
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-)]
-#[repr(u8)]
-pub enum Reading {
-    PortableButtonPanel(portable_button_panel::Reading) = 4,
-    ButtonPanel(ButtonPanel) = 0,
-    Desk(desk::Reading) = 1,
-    Bed(bed::Reading) = 2,
-    Radiator(radiator::Reading) = 3,
 }
 
 #[cfg(feature = "alloc")]

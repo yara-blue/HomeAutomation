@@ -1,45 +1,8 @@
-use core::time::Duration;
-
-use postcard::experimental::max_size::MaxSize;
-use serde::{Deserialize, Serialize};
-
 #[cfg(feature = "alloc")]
 use crate::reading::tree::{Item, Tree};
 #[cfg(feature = "alloc")]
 use crate::reading::FloatLabelFormatter;
 use crate::IsSameAs;
-
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-)]
-#[repr(u8)]
-pub enum Reading {
-    PlayPause,
-    TrackNext,
-    TrackPrevious,
-    VolumeUp,
-    VolumeUpHold,
-    VolumeDown,
-    VolumeDownHold,
-    Dots1InitialPress,
-    Dots1ShortRelease,
-    Dots1DoublePress,
-    Dots1LongPress,
-    Dots1LongRelease,
-    Dots2InitialPress,
-    Dots2ShortRelease,
-    Dots2DoublePress,
-    Dots2LongPress,
-    Dots2LongRelease,
-}
 
 #[cfg(feature = "alloc")]
 impl Tree for Reading {
