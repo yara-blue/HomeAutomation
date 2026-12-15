@@ -8,7 +8,6 @@ pub(crate) use button::button_enum;
 
 pub mod large_bedroom;
 pub mod small_bedroom;
-pub mod shared;
 
 pub mod affector;
 mod device;

@@ -8,7 +8,6 @@ pub mod airbox;
 pub mod bed;
 pub mod desk;
 pub mod desk_right;
-pub mod radiator;
 
 #[cfg(feature = "alloc")]
 reading::tree::all_nodes! {Reading; ReadingDiscriminants; Bed, Desk, Radiator, Airbox, DeskRight}

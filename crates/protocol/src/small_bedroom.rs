@@ -7,7 +7,6 @@ use crate::affector;
 pub mod bed;
 pub mod desk;
 pub mod portable_button_panel;
-pub mod radiator;
 
 crate::button_enum! {
     /// +-----------------------------------------+

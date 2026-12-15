@@ -2,7 +2,6 @@ use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
 use crate::pir;
-use crate::shared;
 #[cfg(feature = "alloc")]
 use crate::Device;
 use crate::IsSameAs;
@@ -61,10 +60,6 @@ pub enum Reading {
     /// Typical Particle Size8 \[μm\]
     TypicalParticleSize(f32) = 18,
     Pir(pir::Status) = 19,
-    // Radiator
-    Heating(f32) = 20,
-    SetBy(shared::radiator::Source) = 21,
-    Setpoint(f32) = 22,
     // Airbox
     FanPower(f32) = 23,
     // Ikea symfonisk
@@ -176,9 +171,6 @@ impl IsSameAs for Reading {
             | (Self::NumberPm10(_), Self::NumberPm10(_))
             | (Self::TypicalParticleSize(_), Self::TypicalParticleSize(_))
             | (Self::Pir(_), Self::Pir(_))
-            | (Self::Heating(_), Self::Heating(_))
-            | (Self::SetBy(_), Self::SetBy(_))
-            | (Self::Setpoint(_), Self::Setpoint(_))
             | (Self::FanPower(_), Self::FanPower(_))
             | (Self::PlayPause, Self::PlayPause)
             | (Self::TrackNext, Self::TrackNext)
