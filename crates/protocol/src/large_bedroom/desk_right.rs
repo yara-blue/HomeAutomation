@@ -21,39 +21,3 @@ crate::button_enum! {
     }
     crate::Device::LargeBedroom(super::Device::DeskRight(Device));
 }
-
-#[cfg(feature = "alloc")]
-impl Tree for Reading {
-    fn inner(&self) -> tree::Item<'_> {
-        match self {
-            Reading::Button(button_panel) => button_panel.inner(),
-            Reading::Pir(status) => {
-                use crate::reading::Info;
-
-                let info = Info {
-                    val: *status as u8 as f32,
-                    device: Device.rooted(),
-                    description: "Pir motion detector",
-                    range: 0.0..=2.0,
-                    resolution: 1.0,
-                    unit: crate::Unit::None,
-                    branch_id: self.branch_id(),
-                    label_formatter: Box::new(crate::pir::PirLabelFormatter),
-                };
-
-                tree::Item::Leaf(info)
-            }
-        }
-    }
-
-    fn inner_mut(&mut self) -> tree::ItemMut<'_> {
-        use crate::reading::tree::field_as_any;
-
-        let value = field_as_any!(self, Button, Pir);
-        tree::ItemMut::Leaf(value)
-    }
-
-    fn branch_id(&self) -> tree::Id {
-        ReadingDiscriminants::from(self) as tree::Id
-    }
-}

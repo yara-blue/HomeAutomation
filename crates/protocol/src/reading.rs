@@ -1,5 +1,7 @@
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "alloc")]
+use std::any::Any;
 
 use crate::pir;
 #[cfg(feature = "alloc")]
@@ -7,9 +9,6 @@ use crate::Device;
 use crate::IsSameAs;
 #[cfg(feature = "alloc")]
 use crate::Unit;
-
-#[cfg(feature = "alloc")]
-pub mod tree;
 
 #[derive(
     strum::EnumDiscriminants,
@@ -35,10 +34,7 @@ pub enum Reading {
     Pressure(f32) = 5,
     /// Parts per million
     Co2(u16) = 6,
-    /// Weight on the left side of the bed
-    WeightLeft(u32) = 7,
-    /// Weight on the right side of the bed
-    WeightRight(u32) = 8,
+    // TODO: fix these repr numbers
     /// Mass Concentration PM1.0 \[μg/m³\]
     MassPm1_0(f32) = 9,
     /// Mass Concentration PM2.5 \[μg/m³\]
@@ -87,58 +83,295 @@ pub enum Reading {
 #[cfg(feature = "alloc")]
 /// Unique Id for a specific reading (not the value)
 #[derive(Debug, Hash, PartialEq, Eq)]
-pub struct ReadingId([tree::Id; 8]);
+pub struct ReadingId([u8; 8]);
 
 #[cfg(feature = "alloc")]
 impl Reading {
     #[must_use]
     pub fn from_same_device(&self) -> &'static [Reading] {
-        use tree::Tree;
         self.info().from_same_device()
     }
     #[must_use]
     pub fn range(&self) -> core::ops::RangeInclusive<f32> {
-        use tree::Tree;
         self.info().range
     }
     #[must_use]
     /// the step between the two closest data-points that are not the same
     pub fn resolution(&self) -> f32 {
-        use tree::Tree;
         self.info().resolution
     }
     #[must_use]
     pub fn device(&self) -> Device {
-        use tree::Tree;
         self.info().device
     }
-    // This means the enum can not go deeper then 8
-    // but that seems reasonable
     pub fn id(&self) -> ReadingId {
-        use crate::reading::tree::Tree;
-
-        let mut current = self as &dyn Tree;
-        let mut res = [0; 8];
-        for i in 0.. {
-            *res.get_mut(i)
-                .expect("Reading tree should not go deeper then 8") =
-                current.branch_id();
-            match current.inner() {
-                tree::Item::Node(node) => current = node,
-                tree::Item::Leaf(info) => {
-                    *res.get_mut(i + 1)
-                        .expect("Reading tree should not go deeper then 8") =
-                        info.branch_id;
-                    break;
-                }
-            }
-        }
-
-        ReadingId(res)
+        todo!("redefine when Reading is turned into a struct")
     }
 
-    fn info() {
-        // TODO: fill from Tree impls
+    fn value_mut(&mut self) -> &mut (dyn Any + 'static)
+    where
+        Self: Sized,
+    {
+        todo!("redefine without the tree stuff")
+    }
+
+    // TODO: does it still make sense?
+    fn name(&self) -> String {
+        let dbg_repr = format!("{self:?}");
+        dbg_repr
+            .split_once('(')
+            .map_or("_", |(name, _)| name)
+            .to_string()
+    }
+
+    fn info(&self) -> Info {
+        match self {
+            Reading::Temperature(val) => Info {
+                val: *val,
+                // TODO: device shouldn't be here
+                device: Device::Bme280.rooted(), // or Sht31
+                // same for device-dependent info
+                resolution: 0.01,
+                range: -10.0..=45.0,
+                unit: Unit::C,
+                description: "Temperature",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::Humidity(val) => Info {
+                val: *val,
+                device: Device::Bme280.rooted(), // or Sht31
+                resolution: 0.008,
+                range: 0.0..=100.0,
+                unit: Unit::RH,
+                description: "Humidity",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            // record air pressure
+            // - 1.081hPa (dead sea 430 below normal sea level)
+            // - 870hPa (middle of a tornado)
+            Reading::Pressure(val) => Info {
+                val: *val,
+                device: Device::Bme280.rooted(), // or Bme680
+                range: 87_000.0..=108_100.0,
+                resolution: 0.18,
+                unit: Unit::Pa,
+                description: "Air pressure",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+
+            Reading::PlayPause
+            | Reading::TrackNext
+            | Reading::TrackPrevious
+            | Reading::VolumeUp
+            | Reading::VolumeUpHold
+            | Reading::VolumeDown
+            | Reading::VolumeDownHold
+            | Reading::Dots1InitialPress
+            | Reading::Dots1ShortRelease
+            | Reading::Dots1DoublePress
+            | Reading::Dots1LongPress
+            | Reading::Dots1LongRelease
+            | Reading::Dots2InitialPress
+            | Reading::Dots2ShortRelease
+            | Reading::Dots2DoublePress
+            | Reading::Dots2LongPress
+            | Reading::Dots2LongRelease => Info {
+                val: 1.0, // TODO: This is wrong and should be treated like button
+                device: crate::Device::SmallBedroom(
+                    super::Device::PortableButtonPanel(Device),
+                ),
+                description: "button",
+                range: 0.0..=2.0,
+                resolution: 1.0,
+                unit: crate::Unit::None,
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+
+            Reading::Brightness(val) => Info {
+                val: *val,
+                device: Device::Max44.rooted(),
+                range: 0.0..=188_000.0,
+                resolution: 0.045,
+                unit: Unit::Lux,
+                description: "Brightness",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            // air quality: comp_gas = log(R_gas[ohm]) + 0.04 log(Ohm)/%rh * hum[%rh]
+            Reading::GassResistance(val) => Info {
+                val: *val,
+                device: Device::Bme680.rooted(),
+                range: 0.0..=1_000_000.0,
+                resolution: 1.0,
+                unit: Unit::Ohm,
+                description: "Gass resistance",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::Co2(val) => Info {
+                val: f32::from(*val),
+                device: Device::Mhz14.rooted(),
+                range: 400.0..=2_000.0,
+                resolution: 1.0,
+                unit: Unit::Ppm,
+                description: "Co2 concentration",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::Weight(val) => Info {
+                val: *val as f32,
+                device: Device::Nau7802.rooted(),
+                range: 0.0..=24.0_f32.exp2(),
+                resolution: 1.0,
+                unit: Unit::Ohm,
+                description: "weight sensor resistance",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::Pir(status) => Info {
+                val: *status as u8 as f32,
+                device: Device.rooted(),
+                description: "Pir motion detector",
+                range: 0.0..=2.0,
+                resolution: 1.0,
+                unit: crate::Unit::None,
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(crate::pir::PirLabelFormatter),
+            },
+            Reading::FanPower(val) => Info {
+                val: *val as u8 as f32,
+                device: crate::Device::LargeBedroom(super::Device::Airbox(
+                    Device::Fans,
+                )),
+                resolution: 1.0,
+                range: 0.0..=100.0,
+                unit: Unit::RelativePower,
+                description: "Fan power",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::Button(press) => Info {
+                val: if press.is_long() { 2.0 } else { 1.0 },
+                device: crate::Device::LargeBedroom(super::Device::Airbox(
+                    Device::Gpio,
+                )),
+                description: "button",
+                range: 0.0..=2.0,
+                resolution: 1.0,
+                unit: crate::Unit::None,
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(crate::button::ButtonLabelFormatter),
+            },
+            Reading::MassPm1_0(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=1000.0,
+                resolution: 0.1,
+                unit: Unit::MicrogramPerM3,
+                description:
+                    "Mass concentration particles between 0.3 to 1.0 μm",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::MassPm2_5(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=1000.0,
+                resolution: 0.1,
+                unit: Unit::MicrogramPerM3,
+                description:
+                    "Mass concentration particles between 0.3 to 2.5 μm",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::MassPm4_0(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=1000.0,
+                resolution: 0.1,
+                unit: Unit::MicrogramPerM3,
+                description:
+                    "Mass concentration particles between 0.3 to 4.0 μm",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::MassPm10(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=1000.0,
+                resolution: 0.1,
+                unit: Unit::MicrogramPerM3,
+                description:
+                    "Mass concentration particles between 0.3 to 10.0 μm",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::NumberPm0_5(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=3000.0,
+                resolution: 0.1,
+                unit: Unit::NumberPerCm3,
+                description: "Concentration of particles between 0.3 to 0.5 μm",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::NumberPm1_0(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=3000.0,
+                resolution: 0.1,
+                unit: Unit::NumberPerCm3,
+                description: "Concentration of particles between 0.3 to 1.0 μm",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::NumberPm2_5(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=3000.0,
+                resolution: 0.1,
+                unit: Unit::NumberPerCm3,
+                description: "Concentration of particles between 0.3 to 2.5 μm",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::NumberPm4_0(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=3000.0,
+                resolution: 0.1,
+                unit: Unit::NumberPerCm3,
+                description: "Concentration of particles between 0.3 to 4.0 μm",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::NumberPm10(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=3000.0,
+                resolution: 0.1,
+                unit: Unit::NumberPerCm3,
+                description:
+                    "Concentration of particles between 0.3 to 10.5 μm",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+            Reading::TypicalParticleSize(val) => Info {
+                val: *val,
+                device: Device::Sps30.rooted(),
+                range: 0.0..=10_000.0,
+                resolution: 0.5,
+                unit: Unit::NanoMeter,
+                description: "Typical particle size",
+                branch_id: self.branch_id(),
+                label_formatter: Box::new(FloatLabelFormatter),
+            },
+        }
     }
 }
 impl Reading {
@@ -158,8 +391,6 @@ impl IsSameAs for Reading {
             | (Self::GassResistance(_), Self::GassResistance(_))
             | (Self::Pressure(_), Self::Pressure(_))
             | (Self::Co2(_), Self::Co2(_))
-            | (Self::WeightLeft(_), Self::WeightLeft(_))
-            | (Self::WeightRight(_), Self::WeightRight(_))
             | (Self::MassPm1_0(_), Self::MassPm1_0(_))
             | (Self::MassPm2_5(_), Self::MassPm2_5(_))
             | (Self::MassPm4_0(_), Self::MassPm4_0(_))
@@ -278,6 +509,3 @@ impl Info {
         }
     }
 }
-
-#[cfg(feature = "alloc")]
-tree::all_nodes! {Reading; ReadingDiscriminants; LargeBedroom, SmallBedroom}

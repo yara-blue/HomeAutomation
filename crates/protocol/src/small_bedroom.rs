@@ -5,8 +5,6 @@ use serde::{Deserialize, Serialize};
 use crate::affector;
 
 pub mod bed;
-pub mod desk;
-pub mod portable_button_panel;
 
 crate::button_enum! {
     /// +-----------------------------------------+
