@@ -5,7 +5,6 @@ use crate::reading::tree::{Item, Tree};
 use crate::reading::FloatLabelFormatter;
 #[cfg(feature = "alloc")]
 use crate::reading::Info;
-use crate::shared::impl_is_same_as;
 #[cfg(feature = "alloc")]
 use crate::Unit;
 
@@ -76,6 +75,3 @@ impl Tree for Reading {
         ReadingDiscriminants::from(self) as crate::reading::tree::Id
     }
 }
-
-impl_is_same_as! {Reading; Temperature, Humidity, Pressure;
-(Reading::Button(a), Self::Button(b)) => a.is_same_as(b)}

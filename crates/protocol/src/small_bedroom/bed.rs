@@ -6,7 +6,6 @@ use crate::reading::tree::{Id, Item, ItemMut, Tree};
 use crate::reading::FloatLabelFormatter;
 #[cfg(feature = "alloc")]
 use crate::reading::Info;
-use crate::shared::impl_is_same_as;
 #[cfg(feature = "alloc")]
 use crate::{affector, Unit};
 
@@ -223,13 +222,6 @@ impl Tree for Reading {
     fn branch_id(&self) -> Id {
         ReadingDiscriminants::from(self) as Id
     }
-}
-
-impl_is_same_as! {Reading;
-    Brightness, Temperature, Humidity, GassResistance, Pressure, Co2, Weight,
-    MassPm1_0, MassPm2_5, MassPm4_0, MassPm10, NumberPm0_5, NumberPm1_0,
-    NumberPm2_5, NumberPm4_0, NumberPm10, TypicalParticleSize;
-    (Self::Button(a), Self::Button(b)) => a.is_same_as(b)
 }
 
 #[derive(

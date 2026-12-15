@@ -5,6 +5,7 @@ use crate::pir;
 use crate::shared;
 #[cfg(feature = "alloc")]
 use crate::Device;
+use crate::IsSameAs;
 #[cfg(feature = "alloc")]
 use crate::Unit;
 
@@ -149,6 +150,57 @@ impl Reading {
     #[must_use]
     pub fn version() -> u8 {
         0u8
+    }
+}
+
+impl IsSameAs for Reading {
+    fn is_same_as(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Temperature(_), Self::Temperature(_))
+            | (Self::Brightness(_), Self::Brightness(_))
+            | (Self::Temperature(_), Self::Temperature(_))
+            | (Self::Humidity(_), Self::Humidity(_))
+            | (Self::GassResistance(_), Self::GassResistance(_))
+            | (Self::Pressure(_), Self::Pressure(_))
+            | (Self::Co2(_), Self::Co2(_))
+            | (Self::WeightLeft(_), Self::WeightLeft(_))
+            | (Self::WeightRight(_), Self::WeightRight(_))
+            | (Self::MassPm1_0(_), Self::MassPm1_0(_))
+            | (Self::MassPm2_5(_), Self::MassPm2_5(_))
+            | (Self::MassPm4_0(_), Self::MassPm4_0(_))
+            | (Self::MassPm10(_), Self::MassPm10(_))
+            | (Self::NumberPm0_5(_), Self::NumberPm0_5(_))
+            | (Self::NumberPm1_0(_), Self::NumberPm1_0(_))
+            | (Self::NumberPm2_5(_), Self::NumberPm2_5(_))
+            | (Self::NumberPm4_0(_), Self::NumberPm4_0(_))
+            | (Self::NumberPm10(_), Self::NumberPm10(_))
+            | (Self::TypicalParticleSize(_), Self::TypicalParticleSize(_))
+            | (Self::Pir(_), Self::Pir(_))
+            | (Self::Heating(_), Self::Heating(_))
+            | (Self::SetBy(_), Self::SetBy(_))
+            | (Self::Setpoint(_), Self::Setpoint(_))
+            | (Self::FanPower(_), Self::FanPower(_))
+            | (Self::PlayPause, Self::PlayPause)
+            | (Self::TrackNext, Self::TrackNext)
+            | (Self::TrackPrevious, Self::TrackPrevious)
+            | (Self::VolumeUp, Self::VolumeUp)
+            | (Self::VolumeUpHold, Self::VolumeUpHold)
+            | (Self::VolumeDown, Self::VolumeDown)
+            | (Self::VolumeDownHold, Self::VolumeDownHold)
+            | (Self::Dots1InitialPress, Self::Dots1InitialPress)
+            | (Self::Dots1ShortRelease, Self::Dots1ShortRelease)
+            | (Self::Dots1DoublePress, Self::Dots1DoublePress)
+            | (Self::Dots1LongPress, Self::Dots1LongPress)
+            | (Self::Dots1LongRelease, Self::Dots1LongRelease)
+            | (Self::Dots2InitialPress, Self::Dots2InitialPress)
+            | (Self::Dots2ShortRelease, Self::Dots2ShortRelease)
+            | (Self::Dots2DoublePress, Self::Dots2DoublePress)
+            | (Self::Dots2LongPress, Self::Dots2LongPress)
+            | (Self::Dots2LongRelease, Self::Dots2LongRelease)
+            | (Self::Weight(_), Self::Weight(_)) => true,
+            (Self::Button(a), Self::Button(b)) => a.is_same_as(b),
+            _ => false,
+        }
     }
 }
 

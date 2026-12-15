@@ -1,6 +1,3 @@
-#[cfg(feature = "alloc")]
-use crate::{pir, IsSameAs};
-
 crate::button_enum! {
     /// +----------------------------------------------------+
     /// | LL | LM | LR  <desk controls>  RLm | RL | RR | RRm |
@@ -58,15 +55,5 @@ impl Tree for Reading {
 
     fn branch_id(&self) -> tree::Id {
         ReadingDiscriminants::from(self) as tree::Id
-    }
-}
-
-impl IsSameAs for Reading {
-    fn is_same_as(&self, other: &Self) -> bool {
-        match (self, other) {
-            (Self::Button(a), Self::Button(b)) => a.is_same_as(b),
-            (Self::Pir(_), Self::Pir(_)) => true,
-            (_, _) => false,
-        }
     }
 }

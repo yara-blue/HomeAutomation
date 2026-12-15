@@ -9,11 +9,8 @@ use crate::reading::tree::{Item, ItemMut, Tree};
 use crate::reading::FloatLabelFormatter;
 #[cfg(feature = "alloc")]
 use crate::reading::Info;
-use crate::shared::impl_is_same_as;
 #[cfg(feature = "alloc")]
 use crate::Unit;
-
-impl_is_same_as! {Reading; Temperature, Pressure, FanPower, Button}
 
 #[cfg(feature = "alloc")]
 impl Tree for Reading {
