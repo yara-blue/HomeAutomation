@@ -17,23 +17,25 @@ mod radiator;
 
 const MQTT_PORT: u16 = 1883;
 const LIGHT_MODELS: [(&str, Model); 17] = [
-    ("kitchen:fridge", Model::TradfriE14Color),
+    // The old house lamps that are not yet in new use
+    ("bathroom:ceiling", Model::HueGen1),
+    ("hallway:ceiling", Model::TradfriE27),
     ("kitchen:hallway", Model::TradfriE27),
     ("kitchen:hood_left", Model::TradfriCandle),
     ("kitchen:hood_right", Model::TradfriCandle),
-    ("kitchen:ceiling", Model::Hue1600Lm),
-    ("large_bedroom:cabinet", Model::TradfriGU10),
-    ("large_bedroom:ceiling", Model::TradfriE27),
-    ("large_bedroom:desk", Model::TradfriE27),
-    ("large_bedroom:wardrobe", Model::TradfriE27),
     ("large_bedroom:bed", Model::TradfriE14White),
+    ("large_bedroom:ceiling", Model::TradfriE27),
     ("small_bedroom:table", Model::Hue1600Lm),
-    ("small_bedroom:bureau", Model::HueGen1),
-    ("small_bedroom:piano", Model::TradfriE27),
-    ("small_bedroom:bookcase", Model::Hue1600Lm),
-    ("bathroom:ceiling", Model::HueGen1),
-    ("hallway:ceiling", Model::TradfriE27),
     ("toilet:ceiling", Model::HueGen2),
+    // The new house lamps (will replace the old at some point)
+    ("east_office:desk_door", Model::TradfriGU10),
+    ("east_office:desk_window", Model::TradfriE27),
+    ("living_room:cabinet", Model::TradfriE27),
+    ("living_room:cupboard", Model::TradfriE14Color),
+    ("living_room:piano", Model::TradfriE27),
+    ("west_bedroom:standing", Model::Hue1600Lm),
+    ("west_office:desk", Model::HueGen1),
+    ("west_office:standing", Model::Hue1600Lm),
 ];
 const RADIATOR_NAMES: [&str; 2] =
     ["small_bedroom:radiator", "large_bedroom:radiator"];

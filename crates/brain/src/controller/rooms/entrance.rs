@@ -7,7 +7,7 @@ use tokio::sync::broadcast;
 use tokio::time::{sleep_until, Instant};
 
 use crate::controller::rooms::common::RecvFiltered;
-use crate::controller::rooms::small_bedroom;
+use crate::controller::rooms::west_bedroom;
 use crate::controller::{Event, RestrictedSystem};
 
 const INTERVAL: Duration = Duration::from_secs(5);
@@ -27,10 +27,10 @@ enum RelevantEvent {
 
 fn filter(event: Event) -> Option<RelevantEvent> {
     match event {
-        Event::StateChangeSB(small_bedroom::State::Sleep) => {
+        Event::StateChangeSB(west_bedroom::State::Sleep) => {
             Some(RelevantEvent::Sleep)
         }
-        Event::StateChangeSB(small_bedroom::State::Daylight) => {
+        Event::StateChangeSB(west_bedroom::State::Daylight) => {
             Some(RelevantEvent::Daylight)
         }
         _ => None,
@@ -89,7 +89,7 @@ pub async fn run(
 }
 
 async fn update(system: &mut RestrictedSystem) {
-    let (new_ct, new_bri) = small_bedroom::daylight_now();
+    let (new_ct, new_bri) = west_bedroom::daylight_now();
     let new_ct = new_ct.clamp(1000, 3000);
     let new_bri = new_bri.clamp(0.5, 1.0);
     system.all_lamps_ct(new_ct, new_bri).await;

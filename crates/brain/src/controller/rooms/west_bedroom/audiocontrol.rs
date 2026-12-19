@@ -144,6 +144,7 @@ impl AudioController {
             ip: ip.to_owned(),
             port: port.to_owned(),
             client,
+            // TODO: move to west_office
             db: Db::open("database/small_bedroom_audio"),
             mode: AudioMode::Music,
         };

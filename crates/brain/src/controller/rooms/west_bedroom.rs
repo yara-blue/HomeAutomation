@@ -42,7 +42,7 @@ pub async fn run(
     system: RestrictedSystem,
     db: sled::Tree,
 ) -> color_eyre::Result<()> {
-    trace!("Running small bedroom task");
+    trace!("Running west bedroom task");
     let mut room = Room::new(event_tx, system.clone(), db)?;
     let mut next_update = Instant::now() + UPDATE_INTERVAL;
     let mut update_task: Option<JoinHandle<color_eyre::Result<()>>> = None;
@@ -95,11 +95,15 @@ async fn update(mut room: Room) -> color_eyre::Result<()> {
     Ok(())
 }
 
-async fn handle_button(room: &mut Room, event: RelevantEvent) -> color_eyre::Result<()> {
+async fn handle_button(
+    room: &mut Room,
+    event: RelevantEvent,
+) -> color_eyre::Result<()> {
     use portable_button_panel::Reading as P;
     use ButtonPanel as B;
 
     match event {
+        // TODO: move to west_office
         event @ RelevantEvent::Button(button) => match button {
             B::TopLeft(_) | B::TopMiddle(_) | B::TopRight(_) => {
                 handle_audio_button(room, event).await;
@@ -118,7 +122,8 @@ async fn handle_button(room: &mut Room, event: RelevantEvent) -> color_eyre::Res
             | P::VolumeDownHold
             | P::Dots1LongRelease
             | P::Dots2LongRelease => {
-                handle_audio_button(room, event).await;
+                // Turn off for now, TODO: move to west_office
+                // handle_audio_button(room, event).await;
             }
             P::Dots1ShortRelease | P::Dots2ShortRelease => {
                 handle_light_button(room, event).await?;
@@ -223,7 +228,6 @@ async fn handle_light_button(
             match time(now.hour(), now.minute()) {
                 // rust analyzer seems to think this illegal, its not
                 T21_00.. | T0_00..T10_00 => {
-
                     room.toggle_sleep_nightlight().await?
                 }
                 _ => room.toggle_sleep_daylight().await?,

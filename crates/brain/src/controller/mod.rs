@@ -15,7 +15,7 @@ pub enum Event {
     WakeupLB,
     WakeupSB,
     WakeupKitchen,
-    StateChangeSB(rooms::small_bedroom::State),
+    StateChangeSB(rooms::west_bedroom::State),
 }
 
 #[derive(Clone)]
@@ -137,74 +137,18 @@ pub fn start(
 
     let restricted = RestrictedSystem {
         system: system.clone(),
-        allowed_lights: vec![
-            "large_bedroom:cabinet",
-            "large_bedroom:ceiling",
-            "large_bedroom:desk",
-            "large_bedroom:wardrobe",
-            "large_bedroom:bed",
-        ],
-        allowed_radiators: vec!["large_bedroom:radiator"],
+        allowed_lights: vec!["west_bedroom:standing"],
+        allowed_radiators: vec![],
     };
     let ds = db
-        .open_tree("large_bedroom")
-        .wrap_err("Opening db subtree for large_bedroom")?;
-    tasks.spawn(rooms::large_bedroom::run(
-        rx1,
-        sender.clone(),
-        restricted,
-        ds,
-    ));
-
-    let restricted = RestrictedSystem {
-        system: system.clone(),
-        allowed_lights: vec![
-            "small_bedroom:table",
-            "small_bedroom:bureau",
-            "small_bedroom:piano",
-            "small_bedroom:bookcase",
-        ],
-        allowed_radiators: vec!["small_bedroom:radiator"],
-    };
-    let ds = db
-        .open_tree("small_bedroom")
-        .wrap_err("Opening db subtree for small_bedroom")?;
-    tasks.spawn(rooms::small_bedroom::run(
+        .open_tree("west_bedroom")
+        .wrap_err("Opening db subtree for west_bedroom")?;
+    tasks.spawn(rooms::west_bedroom::run(
         rx2,
         sender.clone(),
         restricted,
         ds,
     ));
-
-    let restricted = RestrictedSystem {
-        system: system.clone(),
-        allowed_lights: vec![
-            "kitchen:ceiling",
-            "kitchen:hood_left",
-            "kitchen:hood_right",
-            "kitchen:fridge",
-            "kitchen:hallway",
-        ],
-        allowed_radiators: vec![],
-    };
-    let ds = db
-        .open_tree("kitchen")
-        .wrap_err("Opening db subtree for kitchen")?;
-    tasks.spawn(rooms::kitchen::run(rx3, sender.clone(), restricted, ds));
-
-    let restricted = RestrictedSystem {
-        system: system.clone(),
-        allowed_lights: vec![
-            "hallway:ceiling",
-            "bathroom:ceiling",
-            "toilet:ceiling",
-        ],
-        allowed_radiators: vec![],
-    };
-    let ds = db
-        .open_tree("entrance")
-        .wrap_err("Opening db subtree for entrance")?;
-    tasks.spawn(rooms::entrance::run(rx4, sender, restricted, ds));
 
     Ok(tasks)
 }

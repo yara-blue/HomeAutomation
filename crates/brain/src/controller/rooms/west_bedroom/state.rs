@@ -149,11 +149,9 @@ impl Room {
         Ok(())
     }
 
+    // TODO: turn off some lamp again to signal delay set
     pub(super) async fn set_sleep_delayed(&mut self) -> Result<()> {
         self.set_state_cancel_prev(State::DelayedOff).await?;
-
-        self.system.one_lamp_off("small_bedroom:bureau").await;
-        self.system.one_lamp_off("small_bedroom:piano").await;
 
         let task_handle =
             task::spawn_local(self.clone().delayed_off_then_sleep());
@@ -185,9 +183,9 @@ impl Room {
     pub(super) async fn set_nightlight(&mut self) -> Result<()> {
         self.set_state_cancel_prev(State::Nightlight).await?;
         self.system
-            .one_lamp_ct("small_bedroom:table", 1800, 0.1)
+            .one_lamp_ct("west_bedroom:standing", 1800, 0.1)
             .await;
-        self.system.one_lamp_on("small_bedroom:table").await;
+        self.system.one_lamp_on("west_bedroom:standing").await;
         Ok(())
     }
 
@@ -234,7 +232,7 @@ impl Room {
     // Returns result simply so the task handle when this is spawned as a task
     // is the same as for the other function
     async fn run_wakeup_then_daylight(mut self) -> Result<()> {
-        const LIGHT_NAME: &str = "small_bedroom:table";
+        const LIGHT_NAME: &str = "west_bedroom:standing";
         const RUNTIME_MINS: i32 = 5;
         const MUSIC_ON_AFTER_MINS: i32 = 5;
 

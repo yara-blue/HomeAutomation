@@ -9,7 +9,7 @@ use tokio::time::{sleep_until, Instant};
 use tracing::{trace, warn};
 
 use crate::controller::rooms::common::RecvFiltered;
-use crate::controller::rooms::small_bedroom;
+use crate::controller::rooms::west_bedroom;
 use crate::controller::{Event, RestrictedSystem};
 use crate::input::jobs::Job;
 
@@ -35,13 +35,13 @@ enum RelevantEvent {
 
 fn filter(event: Event) -> Option<RelevantEvent> {
     match event {
-        Event::StateChangeSB(small_bedroom::State::Sleep) => {
+        Event::StateChangeSB(west_bedroom::State::Sleep) => {
             Some(RelevantEvent::Sleep)
         }
-        Event::StateChangeSB(small_bedroom::State::Daylight) => {
+        Event::StateChangeSB(west_bedroom::State::Daylight) => {
             Some(RelevantEvent::Daylight)
         }
-        Event::StateChangeSB(small_bedroom::State::Override) => {
+        Event::StateChangeSB(west_bedroom::State::Override) => {
             Some(RelevantEvent::Override)
         }
         Event::WakeupKitchen => Some(RelevantEvent::Wakeup),
@@ -143,7 +143,7 @@ async fn wakeup_some_lamps(system: &mut RestrictedSystem) {
 }
 
 async fn update(system: &mut RestrictedSystem) {
-    let (new_ct, new_bri) = small_bedroom::daylight_now();
+    let (new_ct, new_bri) = west_bedroom::daylight_now();
     // let (new_ct, new_bri) = _testing_ct_bri();
     system.all_lamps_ct(new_ct, new_bri).await;
     tracing::trace!("updated lamps");
