@@ -82,7 +82,10 @@
       data-server = buildHaCrate "data-server" false;
       data-store = buildHaCrate "data-store" false;
       log-store = buildHaCrate "log-store" false;
+      # TODO: fix this obv
+      zigbee-bridge = buildHaCrate "radiator-bridge" false;
       ui = buildHaCrate "ui" false;
+
       usb-bridge = buildHaCrate "usb-bridge" true;
       desk-sensors = buildHaCrate "desk-sensors" true;
 
@@ -100,6 +103,7 @@
         data-server = self.data-server;
         data-store = self.data-store;
         log-store = self.log-store;
+        zigbee-bridge = self.zigbee-bridge;
         ui = self.ui;
         # For aarch64
         usb-bridge = self.usb-bridge;

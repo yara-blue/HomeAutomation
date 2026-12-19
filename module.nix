@@ -28,6 +28,10 @@ in
           type = lib.types.package;
           default = pkgs.log-store;
         };
+        zigbee-bridge = lib.mkOption {
+          type = lib.types.package;
+          default = pkgs.zigbee-bridge;
+        };
       };
       user = lib.mkOption {
         type = lib.types.str;
@@ -49,9 +53,9 @@ in
         type = lib.types.str;
         default = "127.0.0.1";
       };
-      dataServerUpdateAddr = lib.mkOption {
+      dataServerUpdatePort = lib.mkOption {
         type = lib.types.str;
-        default = "0.0.0.0:1234";
+        default = "1234";
       };
       dataServerSubscribePort = lib.mkOption {
         type = lib.types.str;
@@ -89,7 +93,7 @@ in
       };
       serviceConfig = {
         Type = "simple";
-        ExecStart = "${lib.getExe cfg.package.data-server} --update-addr ${cfg.dataServerUpdateAddr} --subscribe-addr 0.0.0.0:${cfg.dataServerSubscribePort}";
+        ExecStart = "${lib.getExe cfg.package.data-server} --update-addr 0.0.0.0:${cfg.dataServerUpdatePort} --subscribe-addr 0.0.0.0:${cfg.dataServerSubscribePort}";
         User = cfg.user;
         Group = cfg.group;
       };
@@ -149,6 +153,25 @@ in
         Type = "simple";
         WorkingDirectory = "/home/ha";
         ExecStart = "${lib.getExe cfg.package.log-store} --data-server 127.0.0.1:${cfg.dataServerSubscribePort} --client-port ${cfg.logStoreClientPort} --log-dir ${cfg.logDir}";
+        User = cfg.user;
+        Group = cfg.group;
+      };
+    };
+
+    systemd.services.ha-zigbee-bridge = {
+      description = "Home automation zigbee bridge";
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      wantedBy = [ "multi-user.target" ];
+
+      environment = {
+        RUST_BACKTRACE = "0";
+        RUST_LOG = "info";
+      };
+      serviceConfig = {
+        Type = "simple";
+        WorkingDirectory = "/home/ha";
+        ExecStart = "${lib.getExe cfg.package.zigbee-bridge} --data-server-subscribe 127.0.0.1:${cfg.dataServerSubscribePort} --data-server-update 127.0.0.1:${cfg.dataServerUpdatePort} --mqtt-ip ${cfg.mqttIp}";
         User = cfg.user;
         Group = cfg.group;
       };
