@@ -6,7 +6,6 @@ use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
 use crate::msg::cobs_overhead;
-use crate::{large_bedroom, small_bedroom, DecodeMsgError};
 
 #[cfg(feature = "alloc")]
 pub mod tree;
@@ -29,8 +28,91 @@ pub mod tree;
 // where AffectorValue contains all leaf variants
 // and rename to Action/Effect
 pub enum Affector {
-    LargeBedroom(large_bedroom::Affector),
-    SmallBedroom(small_bedroom::Affector),
+    Sps30FanClean,
+    MhzZeroPointCalib,
+    // TODO: left and right
+    Nau7802Calib,
+    RgbLed { red: u8, green: u8, blue: u8 },
+    FanPower { power: u8 },
+    ResetNode,
+}
+
+impl crate::IsSameAs for Affector {
+    fn is_same_as(&self, other: &Self) -> bool {
+        #[allow(clippy::match_like_matches_macro)]
+        match (self, other) {
+            (Affector::Sps30FanClean, Affector::Sps30FanClean)
+            | (Affector::MhzZeroPointCalib, Affector::MhzZeroPointCalib)
+            | (Affector::Nau7802Calib, Affector::Nau7802Calib)
+            | (Affector::RgbLed { .. }, Affector::RgbLed { .. })
+            | (Affector::FanPower { .. }, Affector::FanPower { .. })
+            | (Affector::ResetNode, Affector::ResetNode) => true,
+            _ => false,
+        }
+    }
+}
+impl Affector {
+    #[cfg(feature = "alloc")]
+    pub fn controls(&mut self) -> Vec<Control<'_>> {
+        match self {
+            Affector::Sps30FanClean => vec![Control {
+                name: "start fan cleaning",
+                value: ControlValue::Trigger,
+            }],
+            Affector::MhzZeroPointCalib => vec![Control {
+                name: "calibrate current reading as 400 ppm",
+                value: ControlValue::Trigger,
+            }],
+            Affector::Nau7802Calib => vec![Control {
+                name: "things with ac power noise or something",
+                value: ControlValue::Trigger,
+            }],
+            Affector::RgbLed { red, green, blue } => vec![
+                Control {
+                    name: "red",
+                    value: ControlValue::SetNum {
+                        valid_range: 0..255,
+                        value: *red as usize,
+                        setter: Some(Box::new(|input: usize| {
+                            *red = input as u8
+                        })),
+                    },
+                },
+                Control {
+                    name: "green",
+                    value: ControlValue::SetNum {
+                        valid_range: 0..255,
+                        value: *green as usize,
+                        setter: Some(Box::new(|input: usize| {
+                            *green = input as u8
+                        })),
+                    },
+                },
+                Control {
+                    name: "blue",
+                    value: ControlValue::SetNum {
+                        valid_range: 0..255,
+                        value: *blue as usize,
+                        setter: Some(Box::new(|input: usize| {
+                            *blue = input as u8
+                        })),
+                    },
+                },
+            ],
+            Affector::FanPower { power } => vec![Control {
+                name: "red",
+                value: ControlValue::SetNum {
+                    valid_range: 0..100,
+                    value: *power as usize,
+                    setter: Some(Box::new(|input: usize| *power = input as u8)),
+                },
+            }],
+            Affector::ResetNode => vec![Control {
+                name: "reset the node",
+                value: ControlValue::Trigger,
+            }],
+        }
+    }
 }
 
 #[cfg(feature = "alloc")]

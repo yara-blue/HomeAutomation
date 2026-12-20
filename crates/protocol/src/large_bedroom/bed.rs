@@ -1,17 +1,8 @@
 #[cfg(feature = "alloc")]
-use crate::affector::{Control, ControlValue};
+use crate::affector;
 use crate::button_enum;
 #[cfg(feature = "alloc")]
 use crate::reading::tree::{Id, Item, ItemMut, Tree};
-#[cfg(feature = "alloc")]
-use crate::reading::FloatLabelFormatter;
-#[cfg(feature = "alloc")]
-use crate::reading::Info;
-#[cfg(feature = "alloc")]
-use crate::{affector, Unit};
-
-use postcard::experimental::max_size::MaxSize;
-use serde::{Deserialize, Serialize};
 
 button_enum! {
     /// All button are on the headboard of the bed. As seen from the foot of the
@@ -35,104 +26,6 @@ button_enum! {
         LowerOuter,
     }
     crate::Device::LargeBedroom(crate::large_bedroom::Device::Bed(Device::Gpio));
-}
-
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-    Eq,
-    Hash,
-)]
-#[strum_discriminants(derive(Hash))]
-pub enum Affector {
-    Sps30FanClean,
-    MhzZeroPointCalib,
-    Nau7802LeftCalib,
-    Nau7802RightCalib,
-    RgbLed { red: u8, green: u8, blue: u8 },
-    ResetNode,
-}
-
-impl crate::IsSameAs for Affector {
-    fn is_same_as(&self, other: &Self) -> bool {
-        #[allow(clippy::match_like_matches_macro)]
-        match (self, other) {
-            (Affector::Sps30FanClean, Affector::Sps30FanClean) => true,
-            (Affector::MhzZeroPointCalib, Affector::MhzZeroPointCalib) => true,
-            (Affector::Nau7802LeftCalib, Affector::Nau7802LeftCalib) => true,
-            (Affector::Nau7802RightCalib, Affector::Nau7802RightCalib) => true,
-            (Affector::RgbLed { .. }, Affector::RgbLed { .. }) => true,
-            (Affector::ResetNode, Affector::ResetNode) => true,
-            _ => false,
-        }
-    }
-}
-
-impl Affector {
-    #[cfg(feature = "alloc")]
-    pub fn controls(&mut self) -> Vec<Control<'_>> {
-        match self {
-            Affector::Sps30FanClean => vec![Control {
-                name: "start fan cleaning",
-                value: ControlValue::Trigger,
-            }],
-            Affector::MhzZeroPointCalib => vec![Control {
-                name: "calibrate current reading as 400 ppm",
-                value: ControlValue::Trigger,
-            }],
-            Affector::Nau7802LeftCalib => vec![Control {
-                name: "things with ac power noise or something",
-                value: ControlValue::Trigger,
-            }],
-            Affector::Nau7802RightCalib => vec![Control {
-                name: "things with ac power noise or something",
-                value: ControlValue::Trigger,
-            }],
-            Affector::RgbLed { red, green, blue } => vec![
-                Control {
-                    name: "red",
-                    value: ControlValue::SetNum {
-                        valid_range: 0..255,
-                        value: *red as usize,
-                        setter: Some(Box::new(|input: usize| {
-                            *red = input as u8
-                        })),
-                    },
-                },
-                Control {
-                    name: "green",
-                    value: ControlValue::SetNum {
-                        valid_range: 0..255,
-                        value: *green as usize,
-                        setter: Some(Box::new(|input: usize| {
-                            *green = input as u8
-                        })),
-                    },
-                },
-                Control {
-                    name: "blue",
-                    value: ControlValue::SetNum {
-                        valid_range: 0..255,
-                        value: *blue as usize,
-                        setter: Some(Box::new(|input: usize| {
-                            *blue = input as u8
-                        })),
-                    },
-                },
-            ],
-            Affector::ResetNode => vec![Control {
-                name: "reset the node",
-                value: ControlValue::Trigger,
-            }],
-        }
-    }
 }
 
 #[cfg(feature = "alloc")]

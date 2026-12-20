@@ -1,9 +1,5 @@
 #[cfg(feature = "alloc")]
 use crate::affector;
-#[cfg(feature = "alloc")]
-use crate::affector::{Control, ControlValue};
-use postcard::experimental::max_size::MaxSize;
-use serde::{Deserialize, Serialize};
 
 crate::button_enum! {
     /// |-----------------------------------------|
@@ -19,56 +15,6 @@ crate::button_enum! {
         Right,
     }
     crate::Device::SmallBedroom(crate::small_bedroom::Device::Bed(crate::small_bedroom::bed::Device::Gpio));
-}
-
-#[derive(
-    strum::EnumDiscriminants,
-    Clone,
-    Copy,
-    Debug,
-    defmt::Format,
-    Serialize,
-    Deserialize,
-    MaxSize,
-    PartialEq,
-    Eq,
-    Hash,
-)]
-#[strum_discriminants(derive(Hash))]
-pub enum Affector {
-    Sps30FanClean,
-    MhzZeroPointCalib,
-    Nau7802Calib,
-    ResetNode,
-}
-
-impl crate::IsSameAs for Affector {
-    fn is_same_as(&self, other: &Self) -> bool {
-        self.eq(other)
-    }
-}
-impl Affector {
-    #[cfg(feature = "alloc")]
-    pub fn controls(&mut self) -> Vec<Control<'_>> {
-        match self {
-            Affector::Sps30FanClean => vec![Control {
-                name: "start fan cleaning",
-                value: ControlValue::Trigger,
-            }],
-            Affector::MhzZeroPointCalib => vec![Control {
-                name: "calibrate current reading as 400 ppm",
-                value: ControlValue::Trigger,
-            }],
-            Affector::Nau7802Calib => vec![Control {
-                name: "things with ac power noise or something",
-                value: ControlValue::Trigger,
-            }],
-            Affector::ResetNode => vec![Control {
-                name: "reset the node",
-                value: ControlValue::Trigger,
-            }],
-        }
-    }
 }
 
 #[cfg(feature = "alloc")]

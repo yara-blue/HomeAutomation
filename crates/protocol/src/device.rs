@@ -106,11 +106,11 @@ impl Device {
             },
             Device::Nau7802 => crate::DeviceInfo {
                 name: "Nau7802",
-                affects_readings: &[Reading::WeightLeft(0)],
+                affects_readings: &[Reading::Weight(0)],
                 temporal_resolution: Duration::from_millis(100),
                 min_sample_interval: Duration::from_millis(100),
                 max_sample_interval,
-                affectors: &[Affector::Nau7802LeftCalib],
+                affectors: &[Affector::Nau7802Calib],
             },
             // TODO: may not be buttons?
             Device::Gpio => crate::DeviceInfo {
