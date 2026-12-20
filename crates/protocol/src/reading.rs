@@ -3,12 +3,10 @@ use serde::{Deserialize, Serialize};
 #[cfg(feature = "alloc")]
 use std::any::Any;
 
-use crate::{button::Button, pir};
-#[cfg(feature = "alloc")]
-use crate::Device;
 use crate::IsSameAs;
 #[cfg(feature = "alloc")]
 use crate::Unit;
+use crate::{button::Button, pir};
 
 #[derive(
     strum::EnumDiscriminants,
@@ -88,10 +86,6 @@ pub struct ReadingId([u8; 8]);
 #[cfg(feature = "alloc")]
 impl Reading {
     #[must_use]
-    pub fn from_same_device(&self) -> &'static [Reading] {
-        self.info().from_same_device()
-    }
-    #[must_use]
     pub fn range(&self) -> core::ops::RangeInclusive<f32> {
         self.info().range
     }
@@ -100,10 +94,7 @@ impl Reading {
     pub fn resolution(&self) -> f32 {
         self.info().resolution
     }
-    #[must_use]
-    pub fn device(&self) -> Device {
-        self.info().device
-    }
+
     pub fn id(&self) -> ReadingId {
         todo!("redefine when Reading is turned into a struct")
     }
@@ -123,24 +114,19 @@ impl Reading {
         match self {
             Reading::Temperature(val) => Info {
                 val: *val,
-                // TODO: device shouldn't be here
-                device: Device::Bme280.rooted(), // or Sht31
                 // same for device-dependent info
                 resolution: 0.01,
                 range: -10.0..=45.0,
                 unit: Unit::C,
                 description: "Temperature",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::Humidity(val) => Info {
                 val: *val,
-                device: Device::Bme280.rooted(), // or Sht31
                 resolution: 0.008,
                 range: 0.0..=100.0,
                 unit: Unit::RH,
                 description: "Humidity",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             // record air pressure
@@ -148,12 +134,10 @@ impl Reading {
             // - 870hPa (middle of a tornado)
             Reading::Pressure(val) => Info {
                 val: *val,
-                device: Device::Bme280.rooted(), // or Bme680
                 range: 87_000.0..=108_100.0,
                 resolution: 0.18,
                 unit: Unit::Pa,
                 description: "Air pressure",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
 
@@ -175,195 +159,153 @@ impl Reading {
             | Reading::Dots2LongPress
             | Reading::Dots2LongRelease => Info {
                 val: 1.0, // TODO: This is wrong and should be treated like button
-                device: crate::Device::SmallBedroom(
-                    super::Device::PortableButtonPanel(Device),
-                ),
                 description: "button",
                 range: 0.0..=2.0,
                 resolution: 1.0,
                 unit: crate::Unit::None,
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
 
             Reading::Brightness(val) => Info {
                 val: *val,
-                device: Device::Max44.rooted(),
                 range: 0.0..=188_000.0,
                 resolution: 0.045,
                 unit: Unit::Lux,
                 description: "Brightness",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             // air quality: comp_gas = log(R_gas[ohm]) + 0.04 log(Ohm)/%rh * hum[%rh]
             Reading::GassResistance(val) => Info {
                 val: *val,
-                device: Device::Bme680.rooted(),
                 range: 0.0..=1_000_000.0,
                 resolution: 1.0,
                 unit: Unit::Ohm,
                 description: "Gass resistance",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::Co2(val) => Info {
                 val: f32::from(*val),
-                device: Device::Mhz14.rooted(),
                 range: 400.0..=2_000.0,
                 resolution: 1.0,
                 unit: Unit::Ppm,
                 description: "Co2 concentration",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::Weight(val) => Info {
                 val: *val as f32,
-                device: Device::Nau7802.rooted(),
                 range: 0.0..=24.0_f32.exp2(),
                 resolution: 1.0,
                 unit: Unit::Ohm,
                 description: "weight sensor resistance",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::Pir(status) => Info {
                 val: *status as u8 as f32,
-                device: Device.rooted(),
                 description: "Pir motion detector",
                 range: 0.0..=2.0,
                 resolution: 1.0,
                 unit: crate::Unit::None,
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(crate::pir::PirLabelFormatter),
             },
             Reading::FanPower(val) => Info {
                 val: *val as u8 as f32,
-                device: crate::Device::LargeBedroom(super::Device::Airbox(
-                    Device::Fans,
-                )),
                 resolution: 1.0,
                 range: 0.0..=100.0,
                 unit: Unit::RelativePower,
                 description: "Fan power",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::Button(press) => Info {
                 val: if press.is_long() { 2.0 } else { 1.0 },
-                device: crate::Device::LargeBedroom(super::Device::Airbox(
-                    Device::Gpio,
-                )),
                 description: "button",
                 range: 0.0..=2.0,
                 resolution: 1.0,
                 unit: crate::Unit::None,
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(crate::button::ButtonLabelFormatter),
             },
             Reading::MassPm1_0(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=1000.0,
                 resolution: 0.1,
                 unit: Unit::MicrogramPerM3,
                 description:
                     "Mass concentration particles between 0.3 to 1.0 μm",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::MassPm2_5(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=1000.0,
                 resolution: 0.1,
                 unit: Unit::MicrogramPerM3,
                 description:
                     "Mass concentration particles between 0.3 to 2.5 μm",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::MassPm4_0(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=1000.0,
                 resolution: 0.1,
                 unit: Unit::MicrogramPerM3,
                 description:
                     "Mass concentration particles between 0.3 to 4.0 μm",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::MassPm10(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=1000.0,
                 resolution: 0.1,
                 unit: Unit::MicrogramPerM3,
                 description:
                     "Mass concentration particles between 0.3 to 10.0 μm",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::NumberPm0_5(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=3000.0,
                 resolution: 0.1,
                 unit: Unit::NumberPerCm3,
                 description: "Concentration of particles between 0.3 to 0.5 μm",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::NumberPm1_0(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=3000.0,
                 resolution: 0.1,
                 unit: Unit::NumberPerCm3,
                 description: "Concentration of particles between 0.3 to 1.0 μm",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::NumberPm2_5(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=3000.0,
                 resolution: 0.1,
                 unit: Unit::NumberPerCm3,
                 description: "Concentration of particles between 0.3 to 2.5 μm",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::NumberPm4_0(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=3000.0,
                 resolution: 0.1,
                 unit: Unit::NumberPerCm3,
                 description: "Concentration of particles between 0.3 to 4.0 μm",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::NumberPm10(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=3000.0,
                 resolution: 0.1,
                 unit: Unit::NumberPerCm3,
                 description:
                     "Concentration of particles between 0.3 to 10.5 μm",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             Reading::TypicalParticleSize(val) => Info {
                 val: *val,
-                device: Device::Sps30.rooted(),
                 range: 0.0..=10_000.0,
                 resolution: 0.5,
                 unit: Unit::NanoMeter,
                 description: "Typical particle size",
-                branch_id: self.branch_id(),
                 label_formatter: Box::new(FloatLabelFormatter),
             },
         }
@@ -461,23 +403,16 @@ impl LabelFormatter for FloatLabelFormatter {
 #[derive(Debug, Clone)]
 pub struct Info {
     pub val: f32,
-    pub device: Device,
     /// smallest step size the data can make
     pub resolution: f32,
     pub range: core::ops::RangeInclusive<f32>,
     pub unit: Unit,
     pub description: &'static str,
-    pub branch_id: u8,
     pub label_formatter: Box<dyn LabelFormatter>,
 }
 
 #[cfg(feature = "alloc")]
 impl Info {
-    #[must_use]
-    pub fn from_same_device(&self) -> &'static [Reading] {
-        self.device.info().affects_readings
-    }
-
     #[must_use]
     #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
     pub fn precision(&self) -> usize {
