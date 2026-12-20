@@ -3,7 +3,7 @@ use core::time::Duration;
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
-use crate::{button::Press, Affector, Reading};
+use crate::{button::Press, Affector, Measurement};
 
 #[derive(
     Clone,
@@ -50,8 +50,8 @@ impl Device {
             Device::Sht31 => crate::DeviceInfo {
                 name: "Sht31",
                 affects_readings: &[
-                    Reading::Temperature(0.0),
-                    Reading::Humidity(0.0),
+                    Measurement::Temperature(0.0),
+                    Measurement::Humidity(0.0),
                 ],
                 temporal_resolution,
                 min_sample_interval,
@@ -61,8 +61,8 @@ impl Device {
             Device::Bme680 => crate::DeviceInfo {
                 name: "Bme680",
                 affects_readings: &[
-                    Reading::GassResistance(0.0),
-                    Reading::Pressure(0.0),
+                    Measurement::GassResistance(0.0),
+                    Measurement::Pressure(0.0),
                 ],
                 temporal_resolution,
                 min_sample_interval,
@@ -71,7 +71,7 @@ impl Device {
             },
             Device::Max44 => crate::DeviceInfo {
                 name: "Max44",
-                affects_readings: &[Reading::Brightness(0.0)],
+                affects_readings: &[Measurement::Brightness(0.0)],
                 temporal_resolution: Duration::from_millis(50),
                 min_sample_interval: Duration::from_millis(50),
                 max_sample_interval,
@@ -79,7 +79,7 @@ impl Device {
             },
             Device::Mhz14 => crate::DeviceInfo {
                 name: "Mhz14",
-                affects_readings: &[Reading::Co2(0)],
+                affects_readings: &[Measurement::Co2(0)],
                 temporal_resolution,
                 min_sample_interval,
                 max_sample_interval,
@@ -88,16 +88,16 @@ impl Device {
             Device::Sps30 => crate::DeviceInfo {
                 name: "Sps30",
                 affects_readings: &[
-                    Reading::MassPm1_0(0.0),
-                    Reading::MassPm2_5(0.0),
-                    Reading::MassPm4_0(0.0),
-                    Reading::MassPm10(0.0),
-                    Reading::NumberPm0_5(0.0),
-                    Reading::NumberPm1_0(0.0),
-                    Reading::NumberPm2_5(0.0),
-                    Reading::NumberPm4_0(0.0),
-                    Reading::NumberPm10(0.0),
-                    Reading::TypicalParticleSize(0.0),
+                    Measurement::MassPm1_0(0.0),
+                    Measurement::MassPm2_5(0.0),
+                    Measurement::MassPm4_0(0.0),
+                    Measurement::MassPm10(0.0),
+                    Measurement::NumberPm0_5(0.0),
+                    Measurement::NumberPm1_0(0.0),
+                    Measurement::NumberPm2_5(0.0),
+                    Measurement::NumberPm4_0(0.0),
+                    Measurement::NumberPm10(0.0),
+                    Measurement::TypicalParticleSize(0.0),
                 ],
                 temporal_resolution,
                 min_sample_interval,
@@ -106,7 +106,7 @@ impl Device {
             },
             Device::Nau7802 => crate::DeviceInfo {
                 name: "Nau7802",
-                affects_readings: &[Reading::Weight(0)],
+                affects_readings: &[Measurement::Weight(0)],
                 temporal_resolution: Duration::from_millis(100),
                 min_sample_interval: Duration::from_millis(100),
                 max_sample_interval,
@@ -114,15 +114,15 @@ impl Device {
             },
             // TODO: may not be buttons?
             Device::Button => crate::DeviceInfo {
-                affects_readings: &[Reading::Button(Press(0))],
+                affects_readings: &[Measurement::Button(Press(0))],
                 ..crate::DeviceInfo::button_defaults()
             },
             Device::Bme280 => crate::DeviceInfo {
                 name: "Bme280",
                 affects_readings: &[
-                    Reading::Temperature(0.0),
-                    Reading::Humidity(0.0),
-                    Reading::Pressure(0.0),
+                    Measurement::Temperature(0.0),
+                    Measurement::Humidity(0.0),
+                    Measurement::Pressure(0.0),
                 ],
                 affectors: &[],
                 min_sample_interval: Duration::from_secs(5),
@@ -131,12 +131,12 @@ impl Device {
             },
             Device::Pir => crate::DeviceInfo {
                 name: "Pir",
-                affects_readings: &[Reading::Pir(crate::pir::Status::Unknown)],
+                affects_readings: &[Measurement::Pir(crate::pir::Status::Unknown)],
                 ..crate::DeviceInfo::button_defaults()
             },
             Device::Fans => crate::DeviceInfo {
                 name: "Fans",
-                affects_readings: &[Reading::FanPower(0.0)],
+                affects_readings: &[Measurement::FanPower(0.0)],
                 temporal_resolution: Duration::from_secs(5), // unknown
                 min_sample_interval: Duration::from_secs(5), // unknown
                 max_sample_interval: Duration::MAX,
@@ -146,23 +146,23 @@ impl Device {
             Device::IkeaSymfonisk => crate::DeviceInfo {
                 name: "Ikea Symfonisk",
                 affects_readings: &[
-                    Reading::PlayPause,
-                    Reading::TrackNext,
-                    Reading::TrackPrevious,
-                    Reading::VolumeUp,
-                    Reading::VolumeUpHold,
-                    Reading::VolumeDown,
-                    Reading::VolumeDownHold,
-                    Reading::Dots1InitialPress,
-                    Reading::Dots1ShortRelease,
-                    Reading::Dots1DoublePress,
-                    Reading::Dots1LongPress,
-                    Reading::Dots1LongRelease,
-                    Reading::Dots2InitialPress,
-                    Reading::Dots2ShortRelease,
-                    Reading::Dots2DoublePress,
-                    Reading::Dots2LongPress,
-                    Reading::Dots2LongRelease,
+                    Measurement::PlayPause,
+                    Measurement::TrackNext,
+                    Measurement::TrackPrevious,
+                    Measurement::VolumeUp,
+                    Measurement::VolumeUpHold,
+                    Measurement::VolumeDown,
+                    Measurement::VolumeDownHold,
+                    Measurement::Dots1InitialPress,
+                    Measurement::Dots1ShortRelease,
+                    Measurement::Dots1DoublePress,
+                    Measurement::Dots1LongPress,
+                    Measurement::Dots1LongRelease,
+                    Measurement::Dots2InitialPress,
+                    Measurement::Dots2ShortRelease,
+                    Measurement::Dots2DoublePress,
+                    Measurement::Dots2LongPress,
+                    Measurement::Dots2LongRelease,
                 ],
                 temporal_resolution: Duration::from_secs(1), // unknown
                 min_sample_interval: Duration::from_secs(5), // unknown
@@ -176,7 +176,7 @@ impl Device {
 #[derive(Debug)]
 pub struct Info {
     pub name: &'static str,
-    pub affects_readings: &'static [Reading],
+    pub affects_readings: &'static [Measurement],
     pub affectors: &'static [Affector],
     pub min_sample_interval: Duration,
     pub max_sample_interval: Duration,

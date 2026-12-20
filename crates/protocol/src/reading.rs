@@ -23,7 +23,7 @@ use crate::{button::Press, IsSameAs};
 #[repr(u8)]
 // TODO: change to be a struct of room + node + sensor reading
 // connect to Device enum
-pub enum Reading {
+pub(crate) enum Measurement {
     Button(Press) = 0,
     Brightness(f32) = 1,
     Temperature(f32) = 2,
@@ -84,7 +84,7 @@ pub enum Reading {
 pub struct ReadingId([u8; 8]);
 
 #[cfg(feature = "alloc")]
-impl Reading {
+impl Measurement {
     #[must_use]
     pub fn range(&self) -> core::ops::RangeInclusive<f32> {
         self.info().range
@@ -112,7 +112,7 @@ impl Reading {
 
     fn info(&self) -> Info {
         match self {
-            Reading::Temperature(val) => Info {
+            Measurement::Temperature(val) => Info {
                 val: *val,
                 // same for device-dependent info
                 resolution: 0.01,
@@ -121,7 +121,7 @@ impl Reading {
                 description: "Temperature",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::Humidity(val) => Info {
+            Measurement::Humidity(val) => Info {
                 val: *val,
                 resolution: 0.008,
                 range: 0.0..=100.0,
@@ -132,7 +132,7 @@ impl Reading {
             // record air pressure
             // - 1.081hPa (dead sea 430 below normal sea level)
             // - 870hPa (middle of a tornado)
-            Reading::Pressure(val) => Info {
+            Measurement::Pressure(val) => Info {
                 val: *val,
                 range: 87_000.0..=108_100.0,
                 resolution: 0.18,
@@ -141,23 +141,23 @@ impl Reading {
                 label_formatter: Box::new(FloatLabelFormatter),
             },
 
-            Reading::PlayPause
-            | Reading::TrackNext
-            | Reading::TrackPrevious
-            | Reading::VolumeUp
-            | Reading::VolumeUpHold
-            | Reading::VolumeDown
-            | Reading::VolumeDownHold
-            | Reading::Dots1InitialPress
-            | Reading::Dots1ShortRelease
-            | Reading::Dots1DoublePress
-            | Reading::Dots1LongPress
-            | Reading::Dots1LongRelease
-            | Reading::Dots2InitialPress
-            | Reading::Dots2ShortRelease
-            | Reading::Dots2DoublePress
-            | Reading::Dots2LongPress
-            | Reading::Dots2LongRelease => Info {
+            Measurement::PlayPause
+            | Measurement::TrackNext
+            | Measurement::TrackPrevious
+            | Measurement::VolumeUp
+            | Measurement::VolumeUpHold
+            | Measurement::VolumeDown
+            | Measurement::VolumeDownHold
+            | Measurement::Dots1InitialPress
+            | Measurement::Dots1ShortRelease
+            | Measurement::Dots1DoublePress
+            | Measurement::Dots1LongPress
+            | Measurement::Dots1LongRelease
+            | Measurement::Dots2InitialPress
+            | Measurement::Dots2ShortRelease
+            | Measurement::Dots2DoublePress
+            | Measurement::Dots2LongPress
+            | Measurement::Dots2LongRelease => Info {
                 val: 1.0, // TODO: This is wrong and should be treated like button
                 description: "button",
                 range: 0.0..=2.0,
@@ -166,7 +166,7 @@ impl Reading {
                 label_formatter: Box::new(FloatLabelFormatter),
             },
 
-            Reading::Brightness(val) => Info {
+            Measurement::Brightness(val) => Info {
                 val: *val,
                 range: 0.0..=188_000.0,
                 resolution: 0.045,
@@ -175,7 +175,7 @@ impl Reading {
                 label_formatter: Box::new(FloatLabelFormatter),
             },
             // air quality: comp_gas = log(R_gas[ohm]) + 0.04 log(Ohm)/%rh * hum[%rh]
-            Reading::GassResistance(val) => Info {
+            Measurement::GassResistance(val) => Info {
                 val: *val,
                 range: 0.0..=1_000_000.0,
                 resolution: 1.0,
@@ -183,7 +183,7 @@ impl Reading {
                 description: "Gass resistance",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::Co2(val) => Info {
+            Measurement::Co2(val) => Info {
                 val: f32::from(*val),
                 range: 400.0..=2_000.0,
                 resolution: 1.0,
@@ -191,7 +191,7 @@ impl Reading {
                 description: "Co2 concentration",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::Weight(val) => Info {
+            Measurement::Weight(val) => Info {
                 val: *val as f32,
                 range: 0.0..=24.0_f32.exp2(),
                 resolution: 1.0,
@@ -199,7 +199,7 @@ impl Reading {
                 description: "weight sensor resistance",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::Pir(status) => Info {
+            Measurement::Pir(status) => Info {
                 val: *status as u8 as f32,
                 description: "Pir motion detector",
                 range: 0.0..=2.0,
@@ -207,7 +207,7 @@ impl Reading {
                 unit: crate::Unit::None,
                 label_formatter: Box::new(crate::pir::PirLabelFormatter),
             },
-            Reading::FanPower(val) => Info {
+            Measurement::FanPower(val) => Info {
                 val: *val as u8 as f32,
                 resolution: 1.0,
                 range: 0.0..=100.0,
@@ -215,7 +215,7 @@ impl Reading {
                 description: "Fan power",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::Button(press) => Info {
+            Measurement::Button(press) => Info {
                 val: if press.is_long() { 2.0 } else { 1.0 },
                 description: "button",
                 range: 0.0..=2.0,
@@ -223,7 +223,7 @@ impl Reading {
                 unit: crate::Unit::None,
                 label_formatter: Box::new(crate::button::ButtonLabelFormatter),
             },
-            Reading::MassPm1_0(val) => Info {
+            Measurement::MassPm1_0(val) => Info {
                 val: *val,
                 range: 0.0..=1000.0,
                 resolution: 0.1,
@@ -232,7 +232,7 @@ impl Reading {
                     "Mass concentration particles between 0.3 to 1.0 μm",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::MassPm2_5(val) => Info {
+            Measurement::MassPm2_5(val) => Info {
                 val: *val,
                 range: 0.0..=1000.0,
                 resolution: 0.1,
@@ -241,7 +241,7 @@ impl Reading {
                     "Mass concentration particles between 0.3 to 2.5 μm",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::MassPm4_0(val) => Info {
+            Measurement::MassPm4_0(val) => Info {
                 val: *val,
                 range: 0.0..=1000.0,
                 resolution: 0.1,
@@ -250,7 +250,7 @@ impl Reading {
                     "Mass concentration particles between 0.3 to 4.0 μm",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::MassPm10(val) => Info {
+            Measurement::MassPm10(val) => Info {
                 val: *val,
                 range: 0.0..=1000.0,
                 resolution: 0.1,
@@ -259,7 +259,7 @@ impl Reading {
                     "Mass concentration particles between 0.3 to 10.0 μm",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::NumberPm0_5(val) => Info {
+            Measurement::NumberPm0_5(val) => Info {
                 val: *val,
                 range: 0.0..=3000.0,
                 resolution: 0.1,
@@ -267,7 +267,7 @@ impl Reading {
                 description: "Concentration of particles between 0.3 to 0.5 μm",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::NumberPm1_0(val) => Info {
+            Measurement::NumberPm1_0(val) => Info {
                 val: *val,
                 range: 0.0..=3000.0,
                 resolution: 0.1,
@@ -275,7 +275,7 @@ impl Reading {
                 description: "Concentration of particles between 0.3 to 1.0 μm",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::NumberPm2_5(val) => Info {
+            Measurement::NumberPm2_5(val) => Info {
                 val: *val,
                 range: 0.0..=3000.0,
                 resolution: 0.1,
@@ -283,7 +283,7 @@ impl Reading {
                 description: "Concentration of particles between 0.3 to 2.5 μm",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::NumberPm4_0(val) => Info {
+            Measurement::NumberPm4_0(val) => Info {
                 val: *val,
                 range: 0.0..=3000.0,
                 resolution: 0.1,
@@ -291,7 +291,7 @@ impl Reading {
                 description: "Concentration of particles between 0.3 to 4.0 μm",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::NumberPm10(val) => Info {
+            Measurement::NumberPm10(val) => Info {
                 val: *val,
                 range: 0.0..=3000.0,
                 resolution: 0.1,
@@ -300,7 +300,7 @@ impl Reading {
                     "Concentration of particles between 0.3 to 10.5 μm",
                 label_formatter: Box::new(FloatLabelFormatter),
             },
-            Reading::TypicalParticleSize(val) => Info {
+            Measurement::TypicalParticleSize(val) => Info {
                 val: *val,
                 range: 0.0..=10_000.0,
                 resolution: 0.5,
@@ -311,14 +311,14 @@ impl Reading {
         }
     }
 }
-impl Reading {
+impl Measurement {
     #[must_use]
     pub fn version() -> u8 {
         0u8
     }
 }
 
-impl IsSameAs for Reading {
+impl IsSameAs for Measurement {
     fn is_same_as(&self, other: &Self) -> bool {
         match (self, other) {
             (Self::Temperature(_), Self::Temperature(_))

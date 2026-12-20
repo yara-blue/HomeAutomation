@@ -1,8 +1,8 @@
 #![allow(clippy::module_name_repetitions)]
 
-use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
+// TODO: make this work with the new Reading type
 use crate::Reading;
 
 use super::{cobs_overhead, DecodeMsgError};

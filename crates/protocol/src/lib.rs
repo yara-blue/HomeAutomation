@@ -19,7 +19,7 @@ pub use error::Error;
 pub use msg::error::{make_error_string, ErrorReport, ErrorString};
 pub use msg::sensor::SensorMessage;
 pub use msg::{DecodeMsgError, Msg};
-pub use reading::Reading;
+use reading::Measurement;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Unit {
