@@ -3,9 +3,9 @@ use serde::{Deserialize, Serialize};
 #[cfg(feature = "alloc")]
 use std::any::Any;
 
-use crate::pir;
 #[cfg(feature = "alloc")]
 use crate::Unit;
+use crate::{pir, press::IkeaPress};
 use crate::{press::Press, IsSameAs};
 
 #[derive(
@@ -21,8 +21,7 @@ use crate::{press::Press, IsSameAs};
 )]
 #[strum_discriminants(derive(Hash))]
 #[repr(u8)]
-// TODO: change to be a struct of room + node + sensor reading
-// connect to Device enum
+// TODO: fix these repr numbers
 pub enum Measurement {
     Button(Press) = 0,
     Brightness(f32) = 1,
@@ -32,7 +31,7 @@ pub enum Measurement {
     Pressure(f32) = 5,
     /// Parts per million
     Co2(u16) = 6,
-    // TODO: fix these repr numbers
+    IkeaButton(IkeaPress),
     /// Mass Concentration PM1.0 \[μg/m³\]
     MassPm1_0(f32) = 9,
     /// Mass Concentration PM2.5 \[μg/m³\]
@@ -56,24 +55,6 @@ pub enum Measurement {
     Pir(pir::Status) = 19,
     // Airbox
     FanPower(f32) = 23,
-    // Ikea symfonisk
-    PlayPause,
-    TrackNext,
-    TrackPrevious,
-    VolumeUp,
-    VolumeUpHold,
-    VolumeDown,
-    VolumeDownHold,
-    Dots1InitialPress,
-    Dots1ShortRelease,
-    Dots1DoublePress,
-    Dots1LongPress,
-    Dots1LongRelease,
-    Dots2InitialPress,
-    Dots2ShortRelease,
-    Dots2DoublePress,
-    Dots2LongPress,
-    Dots2LongRelease,
     /// Weight on the bed
     Weight(u32),
 }
@@ -141,23 +122,7 @@ impl Measurement {
                 label_formatter: Box::new(FloatLabelFormatter),
             },
 
-            Measurement::PlayPause
-            | Measurement::TrackNext
-            | Measurement::TrackPrevious
-            | Measurement::VolumeUp
-            | Measurement::VolumeUpHold
-            | Measurement::VolumeDown
-            | Measurement::VolumeDownHold
-            | Measurement::Dots1InitialPress
-            | Measurement::Dots1ShortRelease
-            | Measurement::Dots1DoublePress
-            | Measurement::Dots1LongPress
-            | Measurement::Dots1LongRelease
-            | Measurement::Dots2InitialPress
-            | Measurement::Dots2ShortRelease
-            | Measurement::Dots2DoublePress
-            | Measurement::Dots2LongPress
-            | Measurement::Dots2LongRelease => Info {
+            Measurement::IkeaButton(_) => Info {
                 val: 1.0, // TODO: This is wrong and should be treated like button
                 description: "button",
                 range: 0.0..=2.0,
@@ -339,25 +304,9 @@ impl IsSameAs for Measurement {
             | (Self::TypicalParticleSize(_), Self::TypicalParticleSize(_))
             | (Self::Pir(_), Self::Pir(_))
             | (Self::FanPower(_), Self::FanPower(_))
-            | (Self::PlayPause, Self::PlayPause)
-            | (Self::TrackNext, Self::TrackNext)
-            | (Self::TrackPrevious, Self::TrackPrevious)
-            | (Self::VolumeUp, Self::VolumeUp)
-            | (Self::VolumeUpHold, Self::VolumeUpHold)
-            | (Self::VolumeDown, Self::VolumeDown)
-            | (Self::VolumeDownHold, Self::VolumeDownHold)
-            | (Self::Dots1InitialPress, Self::Dots1InitialPress)
-            | (Self::Dots1ShortRelease, Self::Dots1ShortRelease)
-            | (Self::Dots1DoublePress, Self::Dots1DoublePress)
-            | (Self::Dots1LongPress, Self::Dots1LongPress)
-            | (Self::Dots1LongRelease, Self::Dots1LongRelease)
-            | (Self::Dots2InitialPress, Self::Dots2InitialPress)
-            | (Self::Dots2ShortRelease, Self::Dots2ShortRelease)
-            | (Self::Dots2DoublePress, Self::Dots2DoublePress)
-            | (Self::Dots2LongPress, Self::Dots2LongPress)
-            | (Self::Dots2LongRelease, Self::Dots2LongRelease)
+            | (Self::Button(_), Self::Button(_))
+            | (Self::IkeaButton(_), Self::IkeaButton(_))
             | (Self::Weight(_), Self::Weight(_)) => true,
-            (Self::Button(a), Self::Button(b)) => a == b,
             _ => false,
         }
     }

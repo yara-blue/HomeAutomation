@@ -16,6 +16,26 @@ use serde::{Deserialize, Serialize};
 )]
 pub struct Press(pub u16);
 
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    Serialize,
+    Deserialize,
+    postcard::experimental::max_size::MaxSize,
+    defmt::Format,
+    PartialEq,
+    Eq,
+)]
+pub enum IkeaPress {
+    InitialPress,
+    ShortRelease,
+    DoublePress,
+    LongPress,
+    LongRelease,
+    Hold,
+}
+
 impl Press {
     #[must_use]
     pub fn is_long(&self) -> bool {

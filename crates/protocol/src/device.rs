@@ -3,7 +3,10 @@ use core::time::Duration;
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
-use crate::{press::Press, Affector, Measurement};
+use crate::{
+    press::{IkeaPress, Press},
+    Affector, Measurement,
+};
 
 #[derive(
     Clone,
@@ -131,7 +134,9 @@ impl Device {
             },
             Device::Pir => crate::DeviceInfo {
                 name: "Pir",
-                affects_readings: &[Measurement::Pir(crate::pir::Status::Unknown)],
+                affects_readings: &[Measurement::Pir(
+                    crate::pir::Status::Unknown,
+                )],
                 ..crate::DeviceInfo::button_defaults()
             },
             Device::Fans => crate::DeviceInfo {
@@ -145,25 +150,9 @@ impl Device {
 
             Device::IkeaSymfonisk => crate::DeviceInfo {
                 name: "Ikea Symfonisk",
-                affects_readings: &[
-                    Measurement::PlayPause,
-                    Measurement::TrackNext,
-                    Measurement::TrackPrevious,
-                    Measurement::VolumeUp,
-                    Measurement::VolumeUpHold,
-                    Measurement::VolumeDown,
-                    Measurement::VolumeDownHold,
-                    Measurement::Dots1InitialPress,
-                    Measurement::Dots1ShortRelease,
-                    Measurement::Dots1DoublePress,
-                    Measurement::Dots1LongPress,
-                    Measurement::Dots1LongRelease,
-                    Measurement::Dots2InitialPress,
-                    Measurement::Dots2ShortRelease,
-                    Measurement::Dots2DoublePress,
-                    Measurement::Dots2LongPress,
-                    Measurement::Dots2LongRelease,
-                ],
+                affects_readings: &[Measurement::IkeaButton(
+                    IkeaPress::InitialPress,
+                )],
                 temporal_resolution: Duration::from_secs(1), // unknown
                 min_sample_interval: Duration::from_secs(5), // unknown
                 max_sample_interval: Duration::MAX,
