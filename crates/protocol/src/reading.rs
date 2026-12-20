@@ -3,10 +3,10 @@ use serde::{Deserialize, Serialize};
 #[cfg(feature = "alloc")]
 use std::any::Any;
 
-use crate::IsSameAs;
+use crate::pir;
 #[cfg(feature = "alloc")]
 use crate::Unit;
-use crate::{button::Button, pir};
+use crate::{button::Press, IsSameAs};
 
 #[derive(
     strum::EnumDiscriminants,
@@ -24,7 +24,7 @@ use crate::{button::Button, pir};
 // TODO: change to be a struct of room + node + sensor reading
 // connect to Device enum
 pub enum Reading {
-    Button(Button) = 0,
+    Button(Press) = 0,
     Brightness(f32) = 1,
     Temperature(f32) = 2,
     Humidity(f32) = 3,
@@ -357,7 +357,7 @@ impl IsSameAs for Reading {
             | (Self::Dots2LongPress, Self::Dots2LongPress)
             | (Self::Dots2LongRelease, Self::Dots2LongRelease)
             | (Self::Weight(_), Self::Weight(_)) => true,
-            (Self::Button(a), Self::Button(b)) => a.is_same_as(b),
+            (Self::Button(a), Self::Button(b)) => a == b,
             _ => false,
         }
     }
