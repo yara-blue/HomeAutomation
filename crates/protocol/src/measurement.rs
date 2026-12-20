@@ -6,7 +6,7 @@ use std::any::Any;
 use crate::pir;
 #[cfg(feature = "alloc")]
 use crate::Unit;
-use crate::{button::Press, IsSameAs};
+use crate::{press::Press, IsSameAs};
 
 #[derive(
     strum::EnumDiscriminants,
@@ -221,7 +221,7 @@ impl Measurement {
                 range: 0.0..=2.0,
                 resolution: 1.0,
                 unit: crate::Unit::None,
-                label_formatter: Box::new(crate::button::ButtonLabelFormatter),
+                label_formatter: Box::new(crate::press::PressLabelFormatter),
             },
             Measurement::MassPm1_0(val) => Info {
                 val: *val,

@@ -3,7 +3,7 @@ use core::time::Duration;
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
-use crate::{button::Press, Affector, Measurement};
+use crate::{press::Press, Affector, Measurement};
 
 #[derive(
     Clone,

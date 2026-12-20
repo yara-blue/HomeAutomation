@@ -4,7 +4,7 @@
 use core::fmt::Display;
 
 pub mod affector;
-pub mod button;
+pub mod press;
 mod device;
 mod error;
 pub mod measurement;
@@ -13,6 +13,7 @@ mod node;
 pub mod pir;
 mod reading;
 mod room;
+mod specifier;
 pub mod usb;
 
 pub use affector::Affector;
@@ -26,6 +27,7 @@ pub use msg::{DecodeMsgError, Msg};
 pub use node::Node;
 pub use reading::Reading;
 pub use room::Room;
+pub use specifier::Specifier;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Unit {
