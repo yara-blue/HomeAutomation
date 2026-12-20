@@ -1,5 +1,5 @@
 #[cfg(feature = "alloc")]
-use crate::reading::LabelFormatter;
+use crate::measurement::LabelFormatter;
 use postcard::experimental::max_size::MaxSize;
 
 #[derive(
@@ -27,7 +27,7 @@ pub struct PirLabelFormatter;
 
 #[cfg(feature = "alloc")]
 impl LabelFormatter for PirLabelFormatter {
-    fn format(&self, value: f64, _: &crate::reading::Info) -> String {
+    fn format(&self, value: f64, _: &crate::measurement::Info) -> String {
         match value {
             0.0 => "activity ended",
             1.0 => "node went down mid activity",

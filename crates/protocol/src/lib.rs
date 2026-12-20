@@ -8,7 +8,7 @@ pub mod affector;
 mod device;
 mod error;
 pub mod pir;
-pub mod reading;
+pub mod measurement;
 pub mod usb;
 
 mod msg;
@@ -19,7 +19,7 @@ pub use error::Error;
 pub use msg::error::{make_error_string, ErrorReport, ErrorString};
 pub use msg::sensor::SensorMessage;
 pub use msg::{DecodeMsgError, Msg};
-use reading::Measurement;
+use measurement::Measurement;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Unit {

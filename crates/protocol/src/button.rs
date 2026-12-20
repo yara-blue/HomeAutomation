@@ -1,5 +1,5 @@
 #[cfg(feature = "alloc")]
-use crate::reading::{self, LabelFormatter};
+use crate::measurement::{self, LabelFormatter};
 use serde::{Deserialize, Serialize};
 
 // Duration of the press in milliseconds
@@ -114,7 +114,7 @@ pub struct ButtonLabelFormatter;
 
 #[cfg(feature = "alloc")]
 impl LabelFormatter for ButtonLabelFormatter {
-    fn format(&self, value: f64, _: &reading::Info) -> String {
+    fn format(&self, value: f64, _: &measurement::Info) -> String {
         match value {
             2.0 => "long press",
             1.0 => "short press",
