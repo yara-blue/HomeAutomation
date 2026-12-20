@@ -479,21 +479,6 @@ impl Info {
         self.device.info().affects_readings
     }
 
-    /// useful for printing/formatting floats
-    /// # Example
-    /// ```rust
-    /// use protocol::Reading;
-    /// use protocol::large_bedroom;
-    /// use protocol::large_bedroom::desk;
-    /// use protocol::reading::tree::Tree;
-    ///
-    /// let reading =
-    /// Reading::LargeBedroom(large_bedroom::Reading::Desk(desk::Reading::Temperature(22.428124)));
-    ///
-    /// let info = reading.info();
-    /// let printed = format!("{0:.1$}", info.val, info.precision());
-    /// assert_eq!(printed, "22.43");
-    /// ```
     #[must_use]
     #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
     pub fn precision(&self) -> usize {

@@ -4,11 +4,6 @@
 use core::fmt::Display;
 
 pub mod button;
-pub(crate) use button::button_enum;
-
-pub mod large_bedroom;
-pub mod small_bedroom;
-
 pub mod affector;
 mod device;
 mod error;
