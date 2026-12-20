@@ -17,24 +17,6 @@ crate::button_enum! {
     crate::Device::SmallBedroom(crate::small_bedroom::Device::Bed(crate::small_bedroom::bed::Device::Gpio));
 }
 
-#[cfg(feature = "alloc")]
-impl affector::tree::Tree for Affector {
-    fn inner(&self) -> affector::tree::Item<'_> {
-        let description = match self {
-            Affector::Sps30FanClean => "Accelerate the fan to maximum speed for 10 seconds in order to blow out the dust accumulated in the fan",
-            Affector::MhzZeroPointCalib => "Set the current co2 value as 400ppm",
-            Affector::Nau7802Calib =>  "Detect and correct power supply and temperature variations to ADC",
-            Affector::ResetNode => "Reset the node, this might fix errors such as I2c getting stuck after Arbitration Error",
-        };
-
-        affector::tree::Item::Leaf(affector::Info { description })
-    }
-
-    fn branch_id(&self) -> affector::tree::Id {
-        AffectorDiscriminants::from(self) as Id
-    }
-}
-
 #[cfg(test)]
 mod test {
     use super::*;

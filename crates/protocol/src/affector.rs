@@ -7,9 +7,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::msg::cobs_overhead;
 
-#[cfg(feature = "alloc")]
-pub mod tree;
-
 #[derive(
     strum::EnumDiscriminants,
     Clone,
@@ -51,7 +48,51 @@ impl crate::IsSameAs for Affector {
         }
     }
 }
+
+#[cfg(feature = "alloc")]
+#[derive(Debug, Clone)]
+pub struct Info {
+    pub description: &'static str,
+}
+
+#[cfg(feature = "alloc")]
+pub enum ControlValue<'a> {
+    Trigger,
+    /// If you need floats just map this to a float
+    /// in the affector device like: `range = range/x + y`
+    SetNum {
+        valid_range: Range<u64>,
+        /// FnOnce such that value does become outdated
+        setter: Option<Box<dyn FnOnce(usize) + 'a>>,
+        value: usize,
+    },
+}
+
+#[cfg(feature = "alloc")]
+pub struct Control<'a> {
+    pub name: &'static str,
+    pub value: ControlValue<'a>,
+}
+
 impl Affector {
+    pub const ENCODED_SIZE: usize = Affector::POSTCARD_MAX_SIZE
+        + cobs_overhead(Affector::POSTCARD_MAX_SIZE);
+
+    #[cfg(feature = "alloc")]
+    #[must_use]
+    pub fn encode(&self) -> Vec<u8> {
+        postcard::to_allocvec_cobs(self).expect("Encoding should not fail")
+    }
+
+    pub fn decode(mut bytes: impl AsMut<[u8]>) -> Result<Self, DecodeMsgError> {
+        postcard::from_bytes_cobs(bytes.as_mut())
+            .map_err(DecodeMsgError::CorruptEncoding)
+    }
+
+    fn name(&self) -> String {
+        todo!("redefine without the tree stuff")
+    }
+
     #[cfg(feature = "alloc")]
     pub fn controls(&mut self) -> Vec<Control<'_>> {
         match self {
@@ -113,58 +154,18 @@ impl Affector {
             }],
         }
     }
-}
 
-#[cfg(feature = "alloc")]
-tree::all_nodes! {Affector; AffectorDiscriminants; LargeBedroom, SmallBedroom}
+    fn info(&self) -> Info {
+        let description = match self {
+            Affector::Sps30FanClean => "Accelerate the fan to maximum speed for 10 seconds in order to blow out the dust accumulated in the fan",
+            Affector::MhzZeroPointCalib => "Set the current co2 value as 400ppm",
+            Affector::Nau7802Calib =>  "Detect and correct power supply and temperature variations to ADC",
+            Affector::RgbLed {..} => "Set color & power of the RGB led at the top of the bed post",
+            Affector::FanPower { .. } => "Set the power of the fans",
+            Affector::ResetNode => "Reset the node, this might fix errors such as I2c getting stuck after Arbitration Error",
+        };
 
-#[cfg(feature = "alloc")]
-#[derive(Debug, Clone)]
-pub struct Info {
-    pub description: &'static str,
-}
-
-#[cfg(feature = "alloc")]
-pub enum ControlValue<'a> {
-    Trigger,
-    /// If you need floats just map this to a float
-    /// in the affector device like: `range = range/x + y`
-    SetNum {
-        valid_range: Range<u64>,
-        /// FnOnce such that value does become outdated
-        setter: Option<Box<dyn FnOnce(usize) + 'a>>,
-        value: usize,
-    },
-}
-
-#[cfg(feature = "alloc")]
-pub struct Control<'a> {
-    pub name: &'static str,
-    pub value: ControlValue<'a>,
-}
-
-impl Affector {
-    pub const ENCODED_SIZE: usize = Affector::POSTCARD_MAX_SIZE
-        + cobs_overhead(Affector::POSTCARD_MAX_SIZE);
-
-    #[cfg(feature = "alloc")]
-    #[must_use]
-    pub fn encode(&self) -> Vec<u8> {
-        postcard::to_allocvec_cobs(self).expect("Encoding should not fail")
-    }
-
-    pub fn decode(mut bytes: impl AsMut<[u8]>) -> Result<Self, DecodeMsgError> {
-        postcard::from_bytes_cobs(bytes.as_mut())
-            .map_err(DecodeMsgError::CorruptEncoding)
-    }
-
-    // Info() is explicitly not defined, use the tree impl to get at it
-    #[cfg(feature = "alloc")]
-    pub fn controls(&mut self) -> Vec<Control<'_>> {
-        match self {
-            Affector::LargeBedroom(a) => a.controls(),
-            Affector::SmallBedroom(a) => a.controls(),
-        }
+        Info { description }
     }
 }
 

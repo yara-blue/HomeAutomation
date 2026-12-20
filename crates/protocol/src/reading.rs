@@ -115,13 +115,8 @@ impl Reading {
         todo!("redefine without the tree stuff")
     }
 
-    // TODO: does it still make sense?
     fn name(&self) -> String {
-        let dbg_repr = format!("{self:?}");
-        dbg_repr
-            .split_once('(')
-            .map_or("_", |(name, _)| name)
-            .to_string()
+        todo!("redefine without the tree stuff")
     }
 
     fn info(&self) -> Info {
