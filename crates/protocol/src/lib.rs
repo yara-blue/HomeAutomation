@@ -3,23 +3,29 @@
 
 use core::fmt::Display;
 
-pub mod button;
 pub mod affector;
+pub mod button;
 mod device;
 mod error;
-pub mod pir;
 pub mod measurement;
+mod msg;
+mod node;
+pub mod pir;
+mod reading;
+mod room;
 pub mod usb;
 
-mod msg;
 pub use affector::Affector;
 pub use device::Device;
 pub use device::Info as DeviceInfo;
 pub use error::Error;
+pub use measurement::Measurement;
 pub use msg::error::{make_error_string, ErrorReport, ErrorString};
 pub use msg::sensor::SensorMessage;
 pub use msg::{DecodeMsgError, Msg};
-use measurement::Measurement;
+pub use node::Node;
+pub use reading::Reading;
+pub use room::Room;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Unit {

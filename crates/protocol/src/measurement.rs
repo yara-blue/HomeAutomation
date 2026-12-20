@@ -23,7 +23,7 @@ use crate::{button::Press, IsSameAs};
 #[repr(u8)]
 // TODO: change to be a struct of room + node + sensor reading
 // connect to Device enum
-pub(crate) enum Measurement {
+pub enum Measurement {
     Button(Press) = 0,
     Brightness(f32) = 1,
     Temperature(f32) = 2,
