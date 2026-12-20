@@ -6,6 +6,7 @@ use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
 use crate::msg::cobs_overhead;
+use crate::DecodeMsgError;
 
 #[derive(
     strum::EnumDiscriminants,
@@ -89,6 +90,7 @@ impl Affector {
             .map_err(DecodeMsgError::CorruptEncoding)
     }
 
+    #[cfg(feature = "alloc")]
     fn name(&self) -> String {
         todo!("redefine without the tree stuff")
     }
@@ -155,6 +157,7 @@ impl Affector {
         }
     }
 
+    #[cfg(feature = "alloc")]
     fn info(&self) -> Info {
         let description = match self {
             Affector::Sps30FanClean => "Accelerate the fan to maximum speed for 10 seconds in order to blow out the dust accumulated in the fan",

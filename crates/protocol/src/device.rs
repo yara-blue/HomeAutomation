@@ -3,7 +3,7 @@ use core::time::Duration;
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
-use crate::{Affector, Reading};
+use crate::{Affector, Reading, button::{Button, Press}};
 
 #[derive(
     Clone,
@@ -114,7 +114,7 @@ impl Device {
             },
             // TODO: may not be buttons?
             Device::Gpio => crate::DeviceInfo {
-                affects_readings: &[Reading::Button(Button::Top(Press(0)))],
+                affects_readings: &[Reading::Button(Button::One(Press(0)))],
                 ..crate::DeviceInfo::button_defaults()
             },
             Device::Bme280 => crate::DeviceInfo {

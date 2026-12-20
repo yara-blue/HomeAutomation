@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 #[cfg(feature = "alloc")]
 use std::any::Any;
 
-use crate::pir;
+use crate::{button::Button, pir};
 #[cfg(feature = "alloc")]
 use crate::Device;
 use crate::IsSameAs;
@@ -381,7 +381,6 @@ impl IsSameAs for Reading {
         match (self, other) {
             (Self::Temperature(_), Self::Temperature(_))
             | (Self::Brightness(_), Self::Brightness(_))
-            | (Self::Temperature(_), Self::Temperature(_))
             | (Self::Humidity(_), Self::Humidity(_))
             | (Self::GassResistance(_), Self::GassResistance(_))
             | (Self::Pressure(_), Self::Pressure(_))
