@@ -69,7 +69,6 @@ pub enum SensorError {
     // TODO: distinguish left and right somewhere else
     Nau7802(heapless::String<200>),
     BmeError(heapless::String<200>),
-    Gpio(heapless::String<200>),
     Pwm(heapless::String<200>),
 }
 
@@ -84,7 +83,6 @@ impl core::fmt::Display for SensorError {
             | SensorError::Button(e)
             | SensorError::Nau7802(e)
             | SensorError::BmeError(e)
-            | SensorError::Gpio(e)
             // TODO: get device name in here
             | SensorError::Pwm(e) => write!(f, "{e}"),
         }
@@ -104,10 +102,9 @@ impl SensorError {
             SensorError::Max44(_) => Device::Max44,
             SensorError::Mhz14(_) => Device::Mhz14,
             SensorError::Sps30(_) => Device::Sps30,
-            SensorError::Button(_) => Device::Gpio,
+            SensorError::Button(_) => Device::Button,
             SensorError::Nau7802(_) => Device::Nau7802,
             SensorError::BmeError(_) => Device::Bme280,
-            SensorError::Gpio(_) => Device::Gpio,
             // TODO: was this for large_bedroom airbox, seems wrong
             SensorError::Pwm(_) => Device::Bme280,
         }

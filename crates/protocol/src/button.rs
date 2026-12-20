@@ -35,6 +35,7 @@ impl Press {
     PartialEq,
     Eq,
 )]
+
 /// SAFETY: must be repr(u8) or id `fn` will create undefined behavior
 #[repr(u8)]
 pub enum Button {

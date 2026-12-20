@@ -250,6 +250,7 @@ impl<const MAX_ITEMS: usize> ListMessage<MAX_ITEMS> {
     }
 }
 
+// TODO: update
 #[cfg(all(test, feature = "alloc"))]
 mod test {
     use super::*;

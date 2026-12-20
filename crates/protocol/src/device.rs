@@ -25,7 +25,7 @@ pub enum Device {
     Mhz14,
     Sps30,
     Nau7802,
-    Gpio,
+    Button,
     Bme280,
     Pir,
     Fans,
@@ -113,7 +113,7 @@ impl Device {
                 affectors: &[Affector::Nau7802Calib],
             },
             // TODO: may not be buttons?
-            Device::Gpio => crate::DeviceInfo {
+            Device::Button => crate::DeviceInfo {
                 affects_readings: &[Reading::Button(Press(0))],
                 ..crate::DeviceInfo::button_defaults()
             },
