@@ -13,13 +13,8 @@
 /// SAFETY: must be repr(u8) or id `fn` will create undefined behavior
 #[repr(u8)]
 pub enum Specifier {
-    One,
-    Two,
-    Three,
-    Four,
-    Five,
-    Six,
-    Seven,
+    // Number
+    Number(u8),
     // Ikea symfonisk
     PlayPause,
     TrackNext,
@@ -28,4 +23,7 @@ pub enum Specifier {
     VolumeDown,
     Dots1,
     Dots2,
+    // Other
+    Left,
+    Right,
 }
