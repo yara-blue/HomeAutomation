@@ -267,10 +267,10 @@ impl Room {
 
             self.system.one_lamp_ct(LIGHT_NAME, new_ct, new_bri).await;
 
-            if step == MUSIC_STEP {
-                let mut audio = self.audio_controller.lock().await;
-                audio.start_wakeup_music().await;
-            }
+            // if step == MUSIC_STEP {
+            //     let mut audio = self.audio_controller.lock().await;
+            //     audio.start_wakeup_music().await;
+            // }
         }
 
         self.set_state(State::Daylight).await?;
