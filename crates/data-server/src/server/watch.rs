@@ -2,8 +2,7 @@ use crate::api::subscriber::SubMessage;
 use std::time::Duration;
 
 use super::{AffectorRegistar, Event};
-use protocol::reading::tree::Tree;
-use protocol::{large_bedroom, small_bedroom, Affector, IsSameAs, Reading};
+use protocol::{Affector, IsSameAs, Reading};
 use tokio::sync::mpsc;
 use tokio::time::{timeout_at, Instant};
 use tracing::warn;
@@ -20,7 +19,7 @@ struct LastSeen {
 impl LastSeen {
     fn update(&mut self, reading: Reading) {
         if let Some((_, time)) =
-            self.map.iter_mut().find(|(r, _)| r.is_same_as(&reading))
+            self.map.iter_mut().find(|(r, _)| r.id() == reading.id())
         {
             *time = Instant::now();
         } else {

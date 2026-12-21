@@ -1,6 +1,4 @@
-use protocol::reading::tree::Tree;
-use protocol::reading::ReadingId;
-use protocol::{pir, Reading};
+use protocol::{pir, Measurement, Reading};
 use std::collections::HashMap;
 use std::mem;
 use std::time::{Duration, Instant};
@@ -128,8 +126,8 @@ impl PirStateTracker {
         &mut self,
         mut reading: Reading,
     ) -> Option<Reading> {
-        match reading.value_mut().downcast_ref() {
-            Some(pir::Status::OngoingActivity) => {
+        match reading.value_mut() {
+            Measurement::Pir(pir::Status::OngoingActivity) => {
                 if self
                     .active
                     .insert(reading.id(), (Instant::now(), reading.clone()))
@@ -140,14 +138,14 @@ impl PirStateTracker {
                     None
                 }
             }
-            Some(pir::Status::NoActivity) => {
+            Measurement::Pir(pir::Status::NoActivity) => {
                 self.active.remove(&reading.id());
                 Some(reading)
             }
-            Some(pir::Status::Unknown) => {
+            Measurement::Pir(pir::Status::Unknown) => {
                 unreachable!("Should never be send by node")
             }
-            None => Some(reading),
+            _ => Some(reading),
         }
     }
 }
