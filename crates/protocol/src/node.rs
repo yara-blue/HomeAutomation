@@ -4,6 +4,7 @@ use crate::{Device, Specifier};
 pub enum Node {
     WestOfficeDeskButtonPanel,
     WestOfficeDeskSensors,
+    IkeaSymfonisk,
 }
 
 impl Node {
@@ -12,6 +13,15 @@ impl Node {
         match self {
             Node::WestOfficeDeskButtonPanel => n_buttons(6),
             Node::WestOfficeDeskSensors => vec![SD::unique(Device::Bme280)],
+            Node::IkeaSymfonisk => vec![
+                SD::button(Specifier::PlayPause),
+                SD::button(Specifier::TrackNext),
+                SD::button(Specifier::TrackPrevious),
+                SD::button(Specifier::VolumeUp),
+                SD::button(Specifier::VolumeDown),
+                SD::button(Specifier::Dots1),
+                SD::button(Specifier::Dots2),
+            ],
         }
     }
 }
