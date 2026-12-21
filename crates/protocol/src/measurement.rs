@@ -21,7 +21,6 @@ use crate::{press::Press, IsSameAs};
 )]
 #[strum_discriminants(derive(Hash))]
 #[repr(u8)]
-// TODO: fix these repr numbers
 pub enum Measurement {
     Button(Press) = 0,
     Brightness(f32) = 1,
@@ -31,32 +30,32 @@ pub enum Measurement {
     Pressure(f32) = 5,
     /// Parts per million
     Co2(u16) = 6,
-    IkeaButton(IkeaPress),
+    IkeaButton(IkeaPress) = 7,
     /// Mass Concentration PM1.0 \[μg/m³\]
-    MassPm1_0(f32) = 9,
+    MassPm1_0(f32) = 8,
     /// Mass Concentration PM2.5 \[μg/m³\]
-    MassPm2_5(f32) = 10,
+    MassPm2_5(f32) = 9,
     /// Mass Concentration PM4.0 \[μg/m³\]
-    MassPm4_0(f32) = 11,
+    MassPm4_0(f32) = 10,
     /// Mass Concentration PM10 \[μg/m³\]
-    MassPm10(f32) = 12,
+    MassPm10(f32) = 11,
     /// Number Concentration PM0.5 \[#/cm³\]
-    NumberPm0_5(f32) = 13,
+    NumberPm0_5(f32) = 12,
     /// Number Concentration PM1.0 \[#/cm³\]
-    NumberPm1_0(f32) = 14,
+    NumberPm1_0(f32) = 13,
     /// Number Concentration PM2.5 \[#/cm³\]
-    NumberPm2_5(f32) = 15,
+    NumberPm2_5(f32) = 14,
     /// Number Concentration PM4.0 \[#/cm³\]
-    NumberPm4_0(f32) = 16,
+    NumberPm4_0(f32) = 15,
     /// Number Concentration PM10 \[#/cm³\]
-    NumberPm10(f32) = 17,
+    NumberPm10(f32) = 16,
     /// Typical Particle Size8 \[μm\]
-    TypicalParticleSize(f32) = 18,
-    Pir(pir::Status) = 19,
+    TypicalParticleSize(f32) = 17,
+    Pir(pir::Status) = 18,
     // Airbox
-    FanPower(f32) = 23,
+    FanPower(f32) = 19,
     /// Weight on the bed
-    Weight(u32),
+    Weight(u32) = 20,
 }
 
 #[cfg(feature = "alloc")]

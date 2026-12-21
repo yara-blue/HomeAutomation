@@ -19,20 +19,19 @@ use crate::{
     Eq,
     Hash,
 )]
-// TODO: make one big enum with all unique devices,
-// similar/connected to AffectorValue
+#[repr(u8)]
 pub enum Device {
-    Sht31,
-    Bme680,
-    Max44,
-    Mhz14,
-    Sps30,
-    Nau7802,
-    Button,
-    Bme280,
-    Pir,
-    Fans,
-    IkeaSymfonisk,
+    Sht31 = 0,
+    Bme680 = 1,
+    Max44 = 2,
+    Mhz14 = 3,
+    Sps30 = 4,
+    Nau7802 = 5,
+    Button = 6,
+    Bme280 = 7,
+    Pir = 8,
+    Fans = 9,
+    IkeaSymfonisk = 10,
 }
 
 impl core::fmt::Display for Device {

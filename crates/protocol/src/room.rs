@@ -1,13 +1,17 @@
+use postcard::experimental::max_size::MaxSize;
+use serde::{Deserialize, Serialize};
+
 use crate::Node;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, MaxSize, Deserialize, Serialize)]
+#[repr(u8)]
 pub enum Room {
-    Portable,
-    Living,
-    EastOffice,
-    WestOffice,
-    EastBed,
-    WestBed,
+    Portable = 0,
+    Living = 1,
+    EastOffice = 2,
+    WestOffice = 3,
+    EastBed = 4,
+    WestBed = 5,
 }
 
 impl Room {

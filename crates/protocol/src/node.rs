@@ -1,10 +1,14 @@
+use postcard::experimental::max_size::MaxSize;
+use serde::{Deserialize, Serialize};
+
 use crate::{Device, Specifier};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, MaxSize, Deserialize, Serialize)]
+#[repr(u8)]
 pub enum Node {
-    WestOfficeDeskButtonPanel,
-    WestOfficeDeskSensors,
-    IkeaSymfonisk,
+    WestOfficeDeskButtonPanel = 0,
+    WestOfficeDeskSensors = 1,
+    IkeaSymfonisk = 2,
 }
 
 impl Node {
