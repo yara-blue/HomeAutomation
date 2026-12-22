@@ -10,9 +10,8 @@ use tracing::{error, instrument, trace, warn};
 
 use crate::device::{Device, Property};
 use crate::lamp::LampProperty;
+use crate::light_names;
 use crate::parse;
-use crate::radiator::RadiatorProperty;
-use crate::{light_names, RADIATOR_NAMES};
 
 pub(super) async fn poll_mqtt(
     mut eventloop: EventLoop,
@@ -121,13 +120,11 @@ fn parse_message(event: Event) -> Result<Message> {
             let changed = parse::properties(&device_name, map)
                 .wrap_err("failed to parse device state")
                 .with_note(|| format!("topic: {topic:?}"))?;
-            let mut readings = parse::radiator_readings(&device_name, map)
-                .wrap_err("failed to parse device readings")
-                .with_note(|| format!("topic: {topic:?}"))?;
             let button_readings =
                 parse::portable_button_panel(&device_name, map)
                     .wrap_err("failed to parse media buttons")
                     .with_note(|| format!("topic: {topic:?}"))?;
+            let mut readings = Vec::new();
             readings.extend(button_readings);
             Ok(Message::Update {
                 device_name,
@@ -199,14 +196,8 @@ fn online_message(device_name: String, is_online: bool) -> Message {
             changed: vec![LampProperty::Online(is_online).into()],
             readings: Vec::new(),
         }
-    } else if RADIATOR_NAMES.contains(&device_name.as_str()) {
-        Message::Update {
-            device_name,
-            changed: vec![RadiatorProperty::Online(is_online).into()],
-            readings: Vec::new(),
-        }
     } else {
-        if device_name != "small_bedroom:portable_button_panel" {
+        if device_name != "portable:ikea_symfonisk" {
             error!("Unknown device name {device_name}, could not parse log");
         }
         Message::Irrelevant

@@ -1,14 +1,13 @@
 use color_eyre::eyre::{bail, Context, OptionExt, Report, Result};
 use color_eyre::Section;
-use protocol::{Device, Measurement, Node, Reading, Room, small_bedroom};
+use protocol::{Device, Measurement, Node, Reading, Room};
 use serde_json::{Map, Value};
 use tracing::instrument;
 
 use crate::conversion::{mired_to_kelvin, normalize};
 use crate::device::Property;
 use crate::lamp::LampProperty;
-use crate::radiator::RadiatorProperty;
-use crate::{light_names, RADIATOR_NAMES};
+use crate::{light_names,};
 
 #[instrument(skip(map))]
 pub(super) fn properties(
@@ -17,8 +16,6 @@ pub(super) fn properties(
 ) -> Result<Vec<Property>> {
     if light_names().contains(&device_name) {
         parse_lamp_properties(map)
-    } else if RADIATOR_NAMES.contains(&device_name) {
-        parse_radiator_properties(map)
     } else {
         Ok(Vec::new())
     }
@@ -82,120 +79,6 @@ pub(crate) fn portable_button_panel(
     } else {
         Ok(None)
     }
-}
-
-pub(crate) fn radiator_readings(
-    device_name: &str,
-    map: &Map<String, Value>,
-) -> Result<Vec<protocol::Reading>> {
-    use protocol::{large_bedroom, small_bedroom, Reading};
-
-    macro_rules! radiator_readings {
-        ($protocol_module:ident, $ReadingVariant:ident) => {
-            Ok(std::iter::empty()
-                .into_iter()
-                .chain(
-                    map.get("local_temperature")
-                        .map(json_to_f32)
-                        .transpose()?
-                        .map($protocol_module::radiator::Reading::Temperature)
-                        .map($protocol_module::Reading::Radiator)
-                        .map(Reading::$ReadingVariant),
-                )
-                .chain(
-                    map.get("pi_heating_demand")
-                        .map(json_to_f32)
-                        .transpose()?
-                        .map($protocol_module::radiator::Reading::Heating)
-                        .map($protocol_module::Reading::Radiator)
-                        .map(Reading::$ReadingVariant),
-                )
-                .chain(
-                    map.get("setpoint_change_source")
-                        .map(json_to_str)
-                        .transpose()?
-                        .map(|val| match val.to_lowercase().as_str() {
-                            "manual" => {
-                                Ok(protocol::shared::radiator::Source::Manual)
-                            }
-                            "schedule" => {
-                                Ok(protocol::shared::radiator::Source::Schedule)
-                            }
-                            "externally" => {
-                                Ok(protocol::shared::radiator::Source::External)
-                            }
-                            _ => Err(color_eyre::eyre::eyre!(
-                                "Unexpected change source {val}"
-                            )),
-                        })
-                        .transpose()?
-                        .map($protocol_module::radiator::Reading::SetBy)
-                        .map($protocol_module::Reading::Radiator)
-                        .map(Reading::$ReadingVariant),
-                )
-                .chain(
-                    map.get("occupied_heating_setpoint")
-                        .map(json_to_f32)
-                        .transpose()?
-                        .map($protocol_module::radiator::Reading::Setpoint)
-                        .map($protocol_module::Reading::Radiator)
-                        .map(Reading::$ReadingVariant),
-                )
-                .collect())
-        };
-    }
-
-    match device_name {
-        "small_bedroom:radiator" => {
-            radiator_readings!(small_bedroom, SmallBedroom)
-        }
-        "large_bedroom:radiator" => {
-            radiator_readings!(large_bedroom, LargeBedroom)
-        }
-        _ => Ok(Vec::new()),
-    }
-}
-
-fn parse_radiator_properties(
-    map: &Map<String, Value>,
-) -> Result<Vec<Property>> {
-    let mut list = Vec::new();
-
-    if let Some(setpoint) = map
-        .get("occupied_heating_setpoint")
-        .map(json_to_f64)
-        .transpose()?
-    {
-        list.push(RadiatorProperty::Setpoint(setpoint).into());
-    }
-
-    if let Some(reference) = map
-        .get("external_measured_room_sensor")
-        .map(json_to_i64)
-        .transpose()?
-    {
-        if reference == -8000 {
-            list.push(RadiatorProperty::NoReference.into());
-        } else {
-            let reference = reference as f64 / 100.;
-            list.push(RadiatorProperty::Reference(reference).into());
-        }
-    }
-
-    if let Some(set_method) = map
-        .get("setpoint_change_source")
-        .map(|s| {
-            s.as_str()
-                .ok_or_eyre("Setpoint change source not a string")
-                .with_note(|| format!("Received: {s}"))
-                .map(|s| s.parse().unwrap())
-        })
-        .transpose()?
-    {
-        list.push(RadiatorProperty::SetByMethod(set_method).into());
-    }
-
-    Ok(list)
 }
 
 fn parse_lamp_properties(map: &Map<String, Value>) -> Result<Vec<Property>> {

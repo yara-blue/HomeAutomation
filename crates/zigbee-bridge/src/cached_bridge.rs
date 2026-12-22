@@ -6,7 +6,7 @@ use tracing::trace;
 
 use self::mqtt::Mqtt;
 use crate::device::{init_states, Property};
-use crate::{LIGHT_MODELS, MQTT_PORT, RADIATOR_NAMES};
+use crate::{LIGHT_MODELS, MQTT_PORT};
 
 mod changes;
 mod mqtt;
@@ -51,12 +51,6 @@ pub(super) async fn run(
             .await
             .unwrap();
         mqtt.request_state(light).await;
-    }
-    for radiator in RADIATOR_NAMES {
-        mqtt.subscribe(&format!("zigbee2mqtt/{radiator}"))
-            .await
-            .unwrap();
-        mqtt.request_state(radiator).await;
     }
     mqtt.subscribe("zigbee2mqtt/small_bedroom:portable_button_panel")
         .await

@@ -6,14 +6,13 @@ use tracing::trace;
 
 pub(crate) use lamp::Model;
 
-use self::{device::Property, lamp::LampProperty, radiator::RadiatorProperty};
+use self::{device::Property, lamp::LampProperty};
 
 mod cached_bridge;
 mod conversion;
 mod device;
 pub(crate) mod lamp;
 mod parse;
-mod radiator;
 
 const MQTT_PORT: u16 = 1883;
 const LIGHT_MODELS: [(&str, Model); 17] = [
@@ -35,8 +34,6 @@ const LIGHT_MODELS: [(&str, Model); 17] = [
     ("hallway:ceiling", Model::TradfriE27),
     ("toilet:ceiling", Model::HueGen2),
 ];
-const RADIATOR_NAMES: [&str; 2] =
-    ["small_bedroom:radiator", "large_bedroom:radiator"];
 
 fn light_names() -> Vec<&'static str> {
     LIGHT_MODELS.into_iter().map(|(k, _)| k).collect()
@@ -91,25 +88,6 @@ impl Controller {
 
     pub fn set_color_xy(&self, light_name: &str, xy: (f64, f64)) {
         self.send_to_light(light_name, LampProperty::ColorXY(xy));
-    }
-
-    pub fn set_radiator_setpoint(&self, radiator_name: &str, setpoint: f64) {
-        self.change_sender
-            .send((
-                radiator_name.to_owned(),
-                RadiatorProperty::Setpoint(setpoint).into(),
-            ))
-            .expect("Sender should never be dropped");
-    }
-
-    pub fn set_radiator_reference(&self, radiator_name: &str, reference: f64) {
-        self.change_sender
-            .send((
-                radiator_name.to_owned(),
-                RadiatorProperty::Reference(reference).into(),
-            ))
-            // TODO: make error
-            .expect("Sender should never be dropped");
     }
 
     fn send_to_light(&self, light_name: &str, lamp_property: LampProperty) {
