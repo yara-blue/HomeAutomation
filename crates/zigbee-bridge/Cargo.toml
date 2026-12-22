@@ -7,7 +7,7 @@ license.workspace = true
 authors.workspace = true
 
 [dependencies]
-protocol.workspace = true
+protocol = { workspace = true, features = ["alloc"] }
 colorimetry = { git = "https://github.com/harbik/colorimetry", features = ["cct"] }
 # default-features enable rustls which we do not need and drags in 
 # C dependencies making deployment a chore
