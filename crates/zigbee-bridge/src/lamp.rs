@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use strum::IntoEnumIterator;
-use tracing::{error, instrument};
+use tracing::instrument;
 
 use super::conversion::temp_to_xy;
 use crate::device::{Device, Property, PropertyDiscriminants};
@@ -87,10 +87,7 @@ impl Device for Lamp {
     }
 
     fn apply(&mut self, change: Property) {
-        let Property::Lamp(change) = change else {
-            error!("Trying to apply non-lamp change {change:?} to lamp!");
-            return;
-        };
+        let Property::Lamp(change) = change;
 
         match change {
             LampProperty::On(is_on) => self.is_on = Some(is_on),

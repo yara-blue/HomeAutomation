@@ -21,6 +21,7 @@ pub(super) fn properties(
     }
 }
 
+// TODO: move this to new zigbee_bridge service (now called radiator_bridge)
 pub(crate) fn portable_button_panel(
     device_name: &str,
     map: &Map<String, Value>,

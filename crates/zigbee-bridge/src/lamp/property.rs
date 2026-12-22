@@ -42,8 +42,6 @@ impl TryFrom<Property> for LampProperty {
     fn try_from(value: Property) -> Result<Self, Self::Error> {
         match value {
             Property::Lamp(lamp_prop) => Ok(lamp_prop),
-            _ => Err("Tried to interpret non-lamp property as lamp property"
-                .to_owned()),
         }
     }
 }
