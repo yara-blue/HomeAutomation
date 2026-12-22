@@ -1,5 +1,5 @@
 use futures_concurrency::future::Race;
-use protocol::Affector;
+use protocol::Action;
 use std::collections::VecDeque;
 use std::net::SocketAddr;
 use std::time::{Duration, Instant};
@@ -52,9 +52,9 @@ impl SendQueue {
 // Not cancel safe, should never be canceled
 async fn handle_conn(
     addr: SocketAddr,
-    affectors: Vec<protocol::Affector>,
+    actions: Vec<Action>,
     msgs_to_send: mpsc::Receiver<SendItem>,
-    msgs_recieved: Option<mpsc::Sender<Affector>>,
+    msgs_recieved: Option<mpsc::Sender<Action>>,
 ) {
     let mut to_send = SendQueue {
         rx: msgs_to_send,
@@ -62,7 +62,7 @@ async fn handle_conn(
     };
     loop {
         let mut retry_period = Duration::from_millis(200);
-        let conn = reconnect(addr, &affectors, &mut retry_period).await;
+        let conn = reconnect(addr, &actions, &mut retry_period).await;
 
         if let Some(ref msgs_recieved) = msgs_recieved {
             (
@@ -129,7 +129,7 @@ pub enum SendError {
 
 async fn handle_recieving(
     mut receiver: super::Receiver,
-    msgs_recieved: &mpsc::Sender<Affector>,
+    msgs_recieved: &mpsc::Sender<Action>,
 ) {
     loop {
         let msg = match receiver.receive().await {
@@ -161,8 +161,8 @@ impl Client {
     /// returns an error if the address could not looked up
     pub async fn new<A: tokio::net::ToSocketAddrs>(
         addr: A,
-        affectors: Vec<protocol::Affector>,
-        affector_tx: Option<mpsc::Sender<Affector>>,
+        actions: Vec<Action>,
+        action_tx: Option<mpsc::Sender<Action>>,
     ) -> Result<Self, InvalidAddress> {
         let addr: SocketAddr = tokio::net::lookup_host(addr)
             .await
@@ -174,7 +174,7 @@ impl Client {
             })?;
 
         let (to_send_tx, to_send_rx) = mpsc::channel(100);
-        let task = handle_conn(addr, affectors, to_send_rx, affector_tx);
+        let task = handle_conn(addr, actions, to_send_rx, action_tx);
         let handle = tokio::spawn(task);
         Ok(Self {
             _conn_handler_task: AbortOnDrop(handle),
@@ -217,7 +217,7 @@ impl Client {
         reading: protocol::Reading,
     ) -> Result<(), SendError> {
         let deadline =
-            Instant::now() + reading.device().info().temporal_resolution;
+            Instant::now() + reading.device.info().temporal_resolution;
 
         let mut readings = protocol::SensorMessage::<1>::default();
         readings
@@ -261,7 +261,7 @@ impl Client {
         let decoded = protocol::Msg::<50>::decode(msg.to_vec())
             .map_err(SendPreEncodedError::EncodingCheck)?;
         let deadline = match decoded {
-            protocol::Msg::Readings(sensor_message) => sensor_message.values.iter().map(|v| v.device().info().temporal_resolution).min().expect("empty sensormessages are forbidden"),
+            protocol::Msg::Readings(sensor_message) => sensor_message.values.iter().map(|v| v.device.info().temporal_resolution).min().expect("empty sensormessages are forbidden"),
             protocol::Msg::ErrorReport(_) => Self::ERROR_REPORT_SEND_DEADLINE,
             protocol::Msg::AffectorList(_) => unreachable!("send by client on reconnect only, never send by user of client"),
         };
@@ -274,13 +274,13 @@ impl Client {
 
 async fn reconnect(
     addr: SocketAddr,
-    affectors: &[protocol::Affector],
+    actions: &[Action],
     retry_period: &mut Duration,
 ) -> super::Client {
     loop {
         match timeout(
             Duration::from_millis(500),
-            super::Client::connect(addr, affectors.to_vec()),
+            super::Client::connect(addr, actions.to_vec()),
         )
         .await
         {

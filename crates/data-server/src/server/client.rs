@@ -69,7 +69,9 @@ async fn perform_request(
     new_event: mpsc::Sender<Event>,
     affectors: Registar,
 ) -> subscriber::Response {
-    match perform_request_inner(request, client_name, new_event, affectors).await {
+    match perform_request_inner(request, client_name, new_event, affectors)
+        .await
+    {
         Ok(response) => response,
         Err(error) => subscriber::Response::Error(error),
     }
@@ -79,25 +81,29 @@ async fn perform_request_inner(
     request: subscriber::Request,
     client_name: String,
     new_event: mpsc::Sender<Event>,
-    affectors: Registar,
+    actions: Registar,
 ) -> Result<subscriber::Response, subscriber::ServerError> {
     Ok(match request {
         subscriber::Request::Handshake { .. } => {
             unreachable!("handshake only takes place during connection")
         }
-        subscriber::Request::Actuate(affector) => match affectors.activate(affector) {
-            Ok(()) => {
-                new_event
-                    .send(Event::AffectorControlled {
-                        affector,
-                        controlled_by: client_name.to_owned(),
-                    })
-                    .await
-                    .map_err(|_| subscriber::ServerError::FailedToSpread)?;
-                subscriber::Response::Actuate(Ok(()))
+        subscriber::Request::Actuate(action) => {
+            match actions.activate(&action) {
+                Ok(()) => {
+                    new_event
+                        .send(Event::AffectorControlled {
+                            action,
+                            controlled_by: client_name.to_owned(),
+                        })
+                        .await
+                        .map_err(|_| subscriber::ServerError::FailedToSpread)?;
+                    subscriber::Response::Actuate(Ok(()))
+                }
+                Err(err) => subscriber::Response::Actuate(Err(err)),
             }
-            Err(err) => subscriber::Response::Actuate(Err(err)),
-        },
-        subscriber::Request::ListAffectors => subscriber::Response::ListAffectors(affectors.list()),
+        }
+        subscriber::Request::ListAffectors => {
+            subscriber::Response::ListActions(actions.list())
+        }
     })
 }

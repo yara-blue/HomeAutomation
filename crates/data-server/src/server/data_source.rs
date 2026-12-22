@@ -7,7 +7,7 @@ use color_eyre::{Result, Section};
 use futures_concurrency::future::Race;
 use governor::clock::Clock;
 use governor::{Quota, RateLimiter};
-use protocol::Affector;
+use protocol::Action;
 use socket2::{Socket, TcpKeepalive};
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::net::tcp::OwnedReadHalf;
@@ -133,7 +133,7 @@ async fn handle_node(
 
 async fn handshake(
     reader: &mut BufReader<OwnedReadHalf>,
-) -> Result<Vec<Affector>, String> {
+) -> Result<Vec<Action>, String> {
     let mut buf = Vec::new();
     let msg = match read_and_decode_packet(reader, &mut buf).await {
         Ok(decoded) => decoded,

@@ -25,7 +25,7 @@ pub use msg::error::{make_error_string, ErrorReport, ErrorString};
 pub use msg::sensor::SensorMessage;
 pub use msg::{DecodeMsgError, Msg};
 pub use node::Node;
-pub use reading::Reading;
+pub use reading::{Reading, ReadingId};
 pub use room::Room;
 pub use specifier::Specifier;
 

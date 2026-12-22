@@ -1,4 +1,4 @@
-use protocol::{pir, Measurement, Reading};
+use protocol::{pir, Measurement, Reading, ReadingId};
 use std::collections::HashMap;
 use std::mem;
 use std::time::{Duration, Instant};
@@ -63,10 +63,10 @@ fn spread_updates(
         }
         Event::NewReading(Err(err)) => SubMessage::ErrorReport(err),
         Event::AffectorControlled {
-            affector,
+            action,
             controlled_by,
         } => SubMessage::AffectorControlled {
-            affector,
+            action,
             controlled_by,
         },
     };
@@ -113,10 +113,10 @@ impl PirStateTracker {
                 last_active.elapsed() > ACTIVE_PIR_HEARTBEAT
             })
             .map(|(_, (_, mut reading))| {
-                let pir_status = reading
-                    .value_mut()
-                    .downcast_mut::<pir::Status>()
-                    .expect("we only insert pir::Status");
+                let Measurement::Pir(ref mut pir_status) = reading.value_mut()
+                else {
+                    unreachable!("we only insert pir::Status")
+                };
                 *pir_status = pir::Status::Unknown;
                 reading
             })

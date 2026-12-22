@@ -1,3 +1,4 @@
+use protocol::Action;
 use rpc::client::RpcClient;
 use rpc::client::RpcError;
 use tokio::net::ToSocketAddrs;
@@ -23,9 +24,9 @@ impl Client {
 
     pub async fn actuate_affector(
         &mut self,
-        affector: protocol::Affector,
+        action: Action,
     ) -> Result<(), Error<ActionError>> {
-        let request = Request::Actuate(affector);
+        let request = Request::Actuate(action);
         match self.0.send_receive(request.clone()).await? {
             Response::Actuate(res) => res.map_err(Error::Request),
             response => Err(Error::Comms(RpcError::IncorrectResponse {
@@ -37,10 +38,10 @@ impl Client {
 
     pub async fn list_affectors(
         &mut self,
-    ) -> Result<Vec<protocol::Affector>, Error<ActionError>> {
+    ) -> Result<Vec<Action>, Error<ActionError>> {
         let request = Request::ListAffectors;
         match self.0.send_receive(request.clone()).await? {
-            Response::ListAffectors(list) => Ok(list),
+            Response::ListActions(list) => Ok(list),
             response => Err(Error::Comms(RpcError::IncorrectResponse {
                 request: format!("{request:?}"),
                 response: format!("{response:?}"),

@@ -24,6 +24,9 @@ pub struct Action {
 }
 
 impl Action {
+    pub const ENCODED_SIZE: usize =
+        Action::POSTCARD_MAX_SIZE + cobs_overhead(Affector::POSTCARD_MAX_SIZE);
+
     pub fn id(&self) -> ActionId {
         ActionId([
             self.room.id(),
@@ -84,10 +87,7 @@ pub struct Control<'a> {
     pub value: ControlValue<'a>,
 }
 
-impl Affector {
-    pub const ENCODED_SIZE: usize = Affector::POSTCARD_MAX_SIZE
-        + cobs_overhead(Affector::POSTCARD_MAX_SIZE);
-
+impl Action {
     #[cfg(feature = "alloc")]
     #[must_use]
     pub fn encode(&self) -> Vec<u8> {
@@ -103,7 +103,9 @@ impl Affector {
     fn name(&self) -> String {
         todo!("redefine without the tree stuff")
     }
+}
 
+impl Affector {
     #[cfg(feature = "alloc")]
     pub fn controls(&mut self) -> Vec<Control<'_>> {
         match self {
@@ -186,7 +188,7 @@ impl Affector {
 }
 
 pub struct Decoder {
-    cobs_buf: CobsAccumulator<{ 2 * Affector::ENCODED_SIZE }>,
+    cobs_buf: CobsAccumulator<{ 2 * Action::ENCODED_SIZE }>,
 }
 
 impl Default for Decoder {
@@ -205,10 +207,10 @@ impl Decoder {
     pub fn feed<'a>(
         &mut self,
         read_bytes: &'a [u8],
-    ) -> Result<Option<(Affector, &'a [u8])>, DeserializeError> {
+    ) -> Result<Option<(Action, &'a [u8])>, DeserializeError> {
         let mut window = read_bytes;
         while !window.is_empty() {
-            window = match self.cobs_buf.feed::<Affector>(read_bytes) {
+            window = match self.cobs_buf.feed::<Action>(read_bytes) {
                 FeedResult::Consumed => break,
                 FeedResult::OverFull(new_window) => new_window,
                 FeedResult::DeserError(_) => return Err(DeserializeError),
@@ -223,15 +225,16 @@ impl Decoder {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ListMessage<const MAX_ITEMS: usize> {
-    pub values: heapless::Vec<Affector, MAX_ITEMS>,
+    pub values: heapless::Vec<Action, MAX_ITEMS>,
     pub version: u8,
 }
 
+// TODO: impl for Action instead
 impl<const MAX_ITEMS: usize> ListMessage<MAX_ITEMS> {
     /// +2 is for the version
     /// +4 covers the length of the heapless list
     pub const HALF_ENCODED_SIZE: usize =
-        (MAX_ITEMS * Affector::POSTCARD_MAX_SIZE + 2 + 4);
+        (MAX_ITEMS * Action::POSTCARD_MAX_SIZE + 2 + 4);
     /// cobs and postcard encoded
     pub const ENCODED_SIZE: usize =
         Self::HALF_ENCODED_SIZE + cobs_overhead(Self::HALF_ENCODED_SIZE);

@@ -88,7 +88,7 @@ impl Registar {
         let _ = this.remove(key); // Could have been removed by register
     }
 
-    pub(crate) fn activate(&self, order: Action) -> Result<(), ActionError> {
+    pub(crate) fn activate(&self, order: &Action) -> Result<(), ActionError> {
         tracing::debug!("client is trying to activate: {order:?}");
         let mut this = self.0.lock().expect("nothing should panic");
         for possible_controller in

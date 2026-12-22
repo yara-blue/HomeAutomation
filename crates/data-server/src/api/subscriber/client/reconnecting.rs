@@ -2,6 +2,7 @@ use crate::api::subscriber;
 
 use std::net::SocketAddr;
 use std::time::Duration;
+use protocol::Action;
 use tokio::time::{sleep, timeout};
 use tracing::{info, warn};
 
@@ -38,7 +39,7 @@ impl Client {
     /// This is cancel safe however the connection will need to be re-established
     /// the next time its called. This will retry forever, you should call this
     /// in a timeout future.
-    pub async fn actuate_affector(&mut self, affector: protocol::Affector) {
+    pub async fn actuate_affector(&mut self, action: Action) {
         loop {
             let mut conn = if let Some(conn) = self.connection.take() {
                 conn
@@ -51,7 +52,7 @@ impl Client {
                 .await
             };
 
-            match conn.actuate_affector(affector).await {
+            match conn.actuate_affector(action.clone()).await {
                 Ok(msg) => {
                     self.retry_period /= 2;
                     self.retry_period =
@@ -70,7 +71,7 @@ impl Client {
     /// This is cancel safe however the connection will need to be re-established
     /// the next time its called. This will retry forever, you should call this
     /// in a timeout future.
-    pub async fn list_affectors(&mut self) -> Vec<protocol::Affector> {
+    pub async fn list_affectors(&mut self) -> Vec<Action> {
         loop {
             let mut conn = if let Some(conn) = self.connection.take() {
                 conn

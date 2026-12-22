@@ -59,11 +59,6 @@ pub enum Measurement {
 }
 
 #[cfg(feature = "alloc")]
-/// Unique Id for a specific reading (not the value)
-#[derive(Debug, Hash, PartialEq, Eq)]
-pub struct ReadingId([u8; 8]);
-
-#[cfg(feature = "alloc")]
 impl Measurement {
     #[must_use]
     pub fn range(&self) -> core::ops::RangeInclusive<f32> {

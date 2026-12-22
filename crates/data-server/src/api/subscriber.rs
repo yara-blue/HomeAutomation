@@ -10,7 +10,7 @@ pub mod client;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Request {
     Handshake { name: String },
-    Actuate(protocol::Affector),
+    Actuate(protocol::Action),
     ListAffectors,
 }
 
@@ -19,7 +19,7 @@ pub enum Response {
     Handshake,
     Error(ServerError),
     Actuate(Result<(), ActionError>),
-    ListAffectors(Vec<protocol::Affector>),
+    ListActions(Vec<protocol::Action>),
     SubUpdate(SubMessage),
     Subscribe,
 }
@@ -29,7 +29,7 @@ pub enum SubMessage {
     Reading(protocol::Reading),
     // An affector was moved/updated
     AffectorControlled {
-        affector: protocol::Affector,
+        action: protocol::Action,
         controlled_by: String,
     },
     ErrorReport(Box<protocol::Error>),

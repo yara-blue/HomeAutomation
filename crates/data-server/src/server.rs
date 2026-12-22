@@ -32,7 +32,7 @@ pub enum Event {
     },
     NewReading(Result<Reading, Box<protocol::Error>>),
     AffectorControlled {
-        affector: protocol::Affector,
+        action: protocol::Action,
         controlled_by: String,
     },
 }

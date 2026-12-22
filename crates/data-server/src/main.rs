@@ -41,20 +41,20 @@ async fn main() -> Result<()> {
     info!("listening for updates on: {update_addr}");
     info!("serving subscribers on: {subscribe_addr}");
 
-    let affectors = server::AffectorRegistar::default();
+    let actions = server::action::Registar::default();
     let (tx, rx) = mpsc::channel(2000);
 
     if enable_reset {
         select! {
-            e = server::client::handle(subscribe_addr, tx.clone(), affectors.clone()) => e,
-            e = server::handle_nodes(update_addr, &tx, affectors.clone()) => e,
+            e = server::client::handle(subscribe_addr, tx.clone(), actions.clone()) => e,
+            e = server::handle_nodes(update_addr, &tx, actions.clone()) => e,
             e = server::handle_updates(rx) => e,
-            _ = server::node_watchdog(affectors, &tx) => Ok(()),
+            _ = server::node_watchdog(actions, &tx) => Ok(()),
         }
     } else {
         select! {
-            e = server::client::handle(subscribe_addr, tx.clone(), affectors.clone()) => e,
-            e = server::handle_nodes(update_addr, &tx, affectors.clone()) => e,
+            e = server::client::handle(subscribe_addr, tx.clone(), actions.clone()) => e,
+            e = server::handle_nodes(update_addr, &tx, actions.clone()) => e,
             e = server::handle_updates(rx) => e,
         }
     }

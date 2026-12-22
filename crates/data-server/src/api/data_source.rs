@@ -1,4 +1,4 @@
-use protocol::{action, DecodeMsgError};
+use protocol::{Action, DecodeMsgError, action};
 use reconnecting::SendError;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
@@ -27,18 +27,18 @@ impl Client {
     /// pass in an empty Vec.
     pub async fn connect(
         addr: impl ToSocketAddrs,
-        affectors: Vec<protocol::Affector>,
+        actions: Vec<Action>,
     ) -> Result<Self, Error> {
         let mut stream = TcpStream::connect(addr).await.map_err(Error::Connecting)?;
         let mut list = protocol::action::ListMessage::<50>::empty();
 
-        if affectors.len() > list.values.capacity() {
+        if actions.len() > list.values.capacity() {
             return Err(Error::TooManyAffectors {
                 max: list.values.capacity(),
-                requires: affectors.len(),
+                requires: actions.len(),
             });
         }
-        for affector in affectors {
+        for action in actions {
             list.values.push(action).expect("Is checked right above");
         }
         let handshake = protocol::Msg::AffectorList(list);
@@ -116,7 +116,7 @@ impl Receiver {
         }
     }
 
-    pub async fn receive(&mut self) -> Result<protocol::Affector, ReceiveError> {
+    pub async fn receive(&mut self) -> Result<Action, ReceiveError> {
         loop {
             if !self.buffer.is_empty() {
                 if let Some((item, remaining)) = self
