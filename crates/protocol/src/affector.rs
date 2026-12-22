@@ -6,7 +6,34 @@ use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
 use crate::msg::cobs_overhead;
-use crate::DecodeMsgError;
+use crate::{DecodeMsgError, Device, Node, Room, Specifier};
+
+#[cfg(feature = "alloc")]
+/// Unique Id for a specific action (not the affector)
+#[derive(Debug, Hash, PartialEq, Eq)]
+pub struct ActionId([crate::Id; 5]);
+
+// TODO: deduplicate with Reading (Location, Measurement/Affector?)
+#[derive(Debug, Clone, PartialEq, MaxSize, Serialize, Deserialize)]
+pub struct Action {
+    pub room: Room,
+    pub node: Node,
+    pub device: Device,
+    pub device_specifier: Specifier,
+    pub affector: Affector,
+}
+
+impl Action {
+    pub fn id(&self) -> ActionId {
+        ActionId([
+            self.room.id(),
+            self.node.id(),
+            self.device.id(),
+            self.device_specifier.id(),
+            self.affector.id(),
+        ])
+    }
+}
 
 #[derive(
     strum::EnumDiscriminants,
@@ -22,32 +49,14 @@ use crate::DecodeMsgError;
     Hash,
 )]
 #[strum_discriminants(derive(Hash))]
-// TODO: replace with struct Affector { room, node, AffectorValue }
-// where AffectorValue contains all leaf variants
-// and rename to Action/Effect
+#[repr(u8)]
 pub enum Affector {
-    Sps30FanClean,
-    MhzZeroPointCalib,
-    // TODO: left and right
-    Nau7802Calib,
-    RgbLed { red: u8, green: u8, blue: u8 },
-    FanPower { power: u8 },
-    ResetNode,
-}
-
-impl crate::IsSameAs for Affector {
-    fn is_same_as(&self, other: &Self) -> bool {
-        #[allow(clippy::match_like_matches_macro)]
-        match (self, other) {
-            (Affector::Sps30FanClean, Affector::Sps30FanClean)
-            | (Affector::MhzZeroPointCalib, Affector::MhzZeroPointCalib)
-            | (Affector::Nau7802Calib, Affector::Nau7802Calib)
-            | (Affector::RgbLed { .. }, Affector::RgbLed { .. })
-            | (Affector::FanPower { .. }, Affector::FanPower { .. })
-            | (Affector::ResetNode, Affector::ResetNode) => true,
-            _ => false,
-        }
-    }
+    Sps30FanClean = 0,
+    MhzZeroPointCalib = 1,
+    Nau7802Calib = 2,
+    RgbLed { red: u8, green: u8, blue: u8 } = 3,
+    FanPower { power: u8 } = 4,
+    ResetNode = 5,
 }
 
 #[cfg(feature = "alloc")]
@@ -169,6 +178,10 @@ impl Affector {
         };
 
         Info { description }
+    }
+
+    pub fn id(&self) -> u8 {
+        AffectorDiscriminants::from(self) as u8
     }
 }
 

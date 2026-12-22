@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::any::Any;
 
 #[cfg(feature = "alloc")]
-use crate::Unit;
+use crate::{Id, Unit};
 use crate::{pir, press::IkeaPress};
 use crate::{press::Press, IsSameAs};
 
@@ -75,8 +75,8 @@ impl Measurement {
         self.info().resolution
     }
 
-    pub fn id(&self) -> ReadingId {
-        todo!("redefine when Reading is turned into a struct")
+    pub fn id(&self) -> Id {
+        MeasurementDiscriminants::from(self) as Id
     }
 
     fn value_mut(&mut self) -> &mut (dyn Any + 'static)

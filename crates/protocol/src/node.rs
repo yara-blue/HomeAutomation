@@ -1,9 +1,9 @@
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
-use crate::{Device, Specifier};
+use crate::{Device, Id, Specifier};
 
-#[derive(Debug, Clone, PartialEq, MaxSize, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, MaxSize, Deserialize, Serialize)]
 #[repr(u8)]
 pub enum Node {
     WestOfficeDeskButtonPanel = 0,
@@ -27,6 +27,10 @@ impl Node {
                 SD::button(Specifier::Dots2),
             ],
         }
+    }
+
+    pub(crate) fn id(&self) -> Id {
+        self.clone() as Id
     }
 }
 

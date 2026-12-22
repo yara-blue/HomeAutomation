@@ -3,12 +3,32 @@ use serde::{Deserialize, Serialize};
 
 use crate::{node::Node, room::Room, Device, Measurement, Specifier};
 
-// TODO: implement MaxSize, Serialize, Deserialize (check if correct)
 #[derive(Debug, Clone, PartialEq, MaxSize, Serialize, Deserialize)]
 pub struct Reading {
-    room: Room,
-    node: Node,
-    device: Device,
-    device_specifier: Specifier,
+    pub room: Room,
+    pub node: Node,
+    pub device: Device,
+    pub device_specifier: Specifier,
     measurement: Measurement,
+}
+
+#[cfg(feature = "alloc")]
+/// Unique Id for a specific reading (not the value)
+#[derive(Debug, Hash, PartialEq, Eq)]
+pub struct ReadingId([crate::Id; 5]);
+
+impl Reading {
+    pub fn value_mut(&mut self) -> &mut Measurement {
+        &mut self.measurement
+    }
+
+    pub fn id(&self) -> ReadingId {
+        ReadingId([
+            self.room.id(),
+            self.node.id(),
+            self.device.id(),
+            self.device_specifier.id(),
+            self.measurement.id(),
+        ])
+    }
 }

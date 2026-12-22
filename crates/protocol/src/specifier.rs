@@ -1,5 +1,5 @@
 #[derive(
-    strum::VariantNames,
+    strum::EnumDiscriminants,
     Clone,
     Copy,
     Debug,
@@ -13,17 +13,26 @@
 /// SAFETY: must be repr(u8) or id `fn` will create undefined behavior
 #[repr(u8)]
 pub enum Specifier {
-    // Number
-    Number(u8) = 0,
+    // Number, max 236
+    Number(u8) = 20,
     // Ikea symfonisk
-    PlayPause = 1,
-    TrackNext = 2,
-    TrackPrevious = 3,
-    VolumeUp = 4,
-    VolumeDown = 5,
-    Dots1 = 6,
-    Dots2 = 7,
+    PlayPause = 0,
+    TrackNext = 1,
+    TrackPrevious = 2,
+    VolumeUp = 3,
+    VolumeDown = 4,
+    Dots1 = 5,
+    Dots2 = 6,
     // Other
-    Left = 8,
-    Right = 9,
+    Left = 7,
+    Right = 8,
+}
+
+impl Specifier {
+    pub(crate) fn id(&self) -> u8 {
+        match self {
+            Self::Number(n) => 20 + n,
+            _ => SpecifierDiscriminants::from(self) as u8,
+        }
+    }
 }

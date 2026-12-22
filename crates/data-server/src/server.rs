@@ -11,7 +11,7 @@ mod data_source;
 mod subscribe;
 mod watch;
 
-pub use affector::Registar as AffectorRegistar;
+pub use affector::Registar;
 pub use data_source::handle_nodes;
 pub use subscribe::handle_updates;
 pub use watch::node_watchdog;

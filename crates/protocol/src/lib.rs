@@ -16,7 +16,7 @@ mod room;
 mod specifier;
 pub mod usb;
 
-pub use affector::Affector;
+pub use affector::{Affector, Action};
 pub use device::Device;
 pub use device::Info as DeviceInfo;
 pub use error::Error;
@@ -28,6 +28,8 @@ pub use node::Node;
 pub use reading::Reading;
 pub use room::Room;
 pub use specifier::Specifier;
+
+type Id = u8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Unit {

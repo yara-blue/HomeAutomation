@@ -1,9 +1,9 @@
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
-use crate::Node;
+use crate::{Id, Node};
 
-#[derive(Debug, Clone, PartialEq, MaxSize, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, MaxSize, Deserialize, Serialize)]
 #[repr(u8)]
 pub enum Room {
     Portable = 0,
@@ -29,5 +29,9 @@ impl Room {
             Room::EastBed => vec![],
             Room::WestBed => vec![],
         }
+    }
+
+    pub(crate) fn id(&self) -> Id {
+        self.clone() as Id
     }
 }

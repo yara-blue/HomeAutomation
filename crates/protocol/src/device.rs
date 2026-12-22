@@ -4,12 +4,12 @@ use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    press::{IkeaPress, Press},
-    Affector, Measurement,
+    Affector, Id, Measurement, press::{IkeaPress, Press},
 };
 
 #[derive(
     Clone,
+    Copy,
     Debug,
     defmt::Format,
     Serialize,
@@ -41,6 +41,10 @@ impl core::fmt::Display for Device {
 }
 
 impl Device {
+    pub(crate) fn id(&self) -> Id {
+        self.clone() as Id
+    }
+
     /// Note the order in which the `affects_readings` occur is the order in which
     /// they will be stored, do not change it!
     #[must_use]

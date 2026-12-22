@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use color_eyre::Result;
 use governor::Quota;
-use protocol::{Affector, IsSameAs};
+use protocol::affector::Action;
 use serde::{Deserialize, Serialize};
 use slotmap::{DefaultKey, SlotMap};
 use tokio::io::AsyncWriteExt;
@@ -13,8 +13,8 @@ use tokio::sync::mpsc::{Receiver, Sender};
 use tracing::{instrument, warn};
 
 pub(crate) struct Registration {
-    tx: tokio::sync::mpsc::Sender<protocol::Affector>,
-    controls: Vec<protocol::Affector>,
+    tx: tokio::sync::mpsc::Sender<protocol::Action>,
+    controls: Vec<protocol::Action>,
     rate_limiter: governor::DefaultDirectRateLimiter,
 }
 
@@ -27,11 +27,11 @@ impl std::fmt::Debug for Registration {
 }
 
 impl Registration {
-    fn update(&mut self, new: Affector) {
+    fn update(&mut self, new: Action) {
         let curr = self
             .controls
             .iter_mut()
-            .find(|a| a.is_same_as(&new))
+            .find(|a| a.id() == new.id())
             .unwrap();
         *curr = new;
     }
@@ -51,8 +51,8 @@ impl std::fmt::Debug for Registar {
 impl Registar {
     pub(crate) fn register(
         &self,
-        tx: Sender<Affector>,
-        affectors: Vec<Affector>,
+        tx: Sender<Action>,
+        actions: Vec<Action>,
     ) -> DefaultKey {
         let mut this = self.0.lock().expect("nothing should panic");
 
@@ -60,9 +60,9 @@ impl Registar {
             .iter_mut()
             .filter(|(_, reg)| {
                 reg.controls.iter().any(|control| {
-                    affectors
+                    actions
                         .iter()
-                        .any(|affector| affector.is_same_as(control))
+                        .any(|action| action.id() == control.id())
                 })
             })
             .map(|(key, _)| key)
@@ -75,7 +75,7 @@ impl Registar {
 
         this.insert(Registration {
             tx,
-            controls: affectors,
+            controls: actions,
             rate_limiter: governor::DefaultDirectRateLimiter::direct(
                 Quota::per_second(NonZeroU32::new(1).expect("not zero"))
                     .allow_burst(NonZeroU32::new(5).expect("not zero")),
@@ -88,33 +88,30 @@ impl Registar {
         let _ = this.remove(key); // Could have been removed by register
     }
 
-    pub(crate) fn activate(
-        &self,
-        order: Affector,
-    ) -> Result<(), AffectorError> {
+    pub(crate) fn activate(&self, order: Action) -> Result<(), ActionError> {
         tracing::debug!("client is trying to activate: {order:?}");
         let mut this = self.0.lock().expect("nothing should panic");
         for possible_controller in
             this.iter_mut().map(|(_, reg)| reg).filter(|reg| {
                 reg.controls
                     .iter()
-                    .any(|control| control.is_same_as(&order))
+                    .any(|control| control.id() == order.id())
             })
         {
             if possible_controller.rate_limiter.check().is_err() {
-                return Err(AffectorError::RateLimited);
+                return Err(ActionError::RateLimited);
             }
-            if possible_controller.tx.try_send(order).is_ok() {
-                possible_controller.update(order);
-                tracing::info!("client activated: {order:?}");
+            if possible_controller.tx.try_send(order.clone()).is_ok() {
+                possible_controller.update(order.clone());
+                tracing::info!("client activated: {:?}", &order);
                 return Ok(());
             };
         }
 
-        Err(AffectorError::Offline)
+        Err(ActionError::Offline)
     }
 
-    pub(crate) fn list(&self) -> Vec<Affector> {
+    pub(crate) fn list(&self) -> Vec<Action> {
         let this = self.0.lock().expect("nothing should panic");
         this.iter()
             .flat_map(|(_, reg)| reg.controls.iter())
@@ -124,7 +121,7 @@ impl Registar {
 }
 
 #[derive(Debug, thiserror::Error, Clone, Serialize, Deserialize)]
-pub enum AffectorError {
+pub enum ActionError {
     #[error("Sensor node to which the affector belongs is offline")]
     Offline,
     #[error("Too many requests, ratelimited")]
@@ -134,12 +131,12 @@ pub enum AffectorError {
 #[instrument(skip_all)]
 pub(super) async fn control_affectors(
     mut writer: OwnedWriteHalf,
-    mut rx: Receiver<Affector>,
+    mut rx: Receiver<Action>,
 ) {
     while let Some(new_order) = rx.recv().await {
         let buf = new_order.encode();
         if let Err(e) = writer.write_all(&buf).await {
-            warn!("Could not send affector order: {e}");
+            warn!("Could not send action order: {e}");
             break;
         }
     }
