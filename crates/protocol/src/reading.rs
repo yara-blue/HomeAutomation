@@ -9,7 +9,7 @@ pub struct Reading {
     pub node: Node,
     pub device: Device,
     pub device_specifier: Specifier,
-    measurement: Measurement,
+    pub measurement: Measurement,
 }
 
 #[cfg(feature = "alloc")]

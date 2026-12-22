@@ -1,6 +1,6 @@
 use color_eyre::eyre::{bail, Context, OptionExt, Report, Result};
 use color_eyre::Section;
-use protocol::small_bedroom;
+use protocol::{Device, Measurement, Node, Reading, Room, small_bedroom};
 use serde_json::{Map, Value};
 use tracing::instrument;
 
@@ -28,28 +28,29 @@ pub(crate) fn portable_button_panel(
     device_name: &str,
     map: &Map<String, Value>,
 ) -> Result<Option<protocol::Reading>> {
-    use protocol::small_bedroom::portable_button_panel::Reading as R;
+    use protocol::press::IkeaPress as P;
+    use protocol::Specifier as S;
     let action_reading_mapping = [
-        ("toggle", R::PlayPause),
-        ("track_next", R::TrackNext),
-        ("track_previous", R::TrackPrevious),
-        ("volume_up", R::VolumeUp),
-        ("volume_up_hold", R::VolumeUpHold),
-        ("volume_down", R::VolumeDown),
-        ("volume_down_hold", R::VolumeDownHold),
-        ("dots_1_initial_press", R::Dots1InitialPress),
-        ("dots_1_short_release", R::Dots1ShortRelease),
-        ("dots_1_double_press", R::Dots1DoublePress),
-        ("dots_1_long_press", R::Dots1LongPress),
-        ("dots_1_long_release", R::Dots1LongRelease),
-        ("dots_2_initial_press", R::Dots2InitialPress),
-        ("dots_2_short_release", R::Dots2ShortRelease),
-        ("dots_2_double_press", R::Dots2DoublePress),
-        ("dots_2_long_press", R::Dots2LongPress),
-        ("dots_2_long_release", R::Dots2LongRelease),
+        ("toggle", S::PlayPause, P::ShortRelease),
+        ("track_next", S::TrackNext, P::ShortRelease),
+        ("track_previous", S::TrackPrevious, P::ShortRelease),
+        ("volume_up", S::VolumeUp, P::ShortRelease),
+        ("volume_up_hold", S::VolumeUp, P::LongRelease),
+        ("volume_down", S::VolumeDown, P::ShortRelease),
+        ("volume_down_hold", S::VolumeDown, P::LongRelease),
+        ("dots_1_initial_press", S::Dots1, P::InitialPress),
+        ("dots_1_short_release", S::Dots1, P::ShortRelease),
+        ("dots_1_double_press", S::Dots1, P::DoublePress),
+        ("dots_1_long_press", S::Dots1, P::LongPress),
+        ("dots_1_long_release", S::Dots1, P::LongRelease),
+        ("dots_2_initial_press", S::Dots2, P::InitialPress),
+        ("dots_2_short_release", S::Dots2, P::ShortRelease),
+        ("dots_2_double_press", S::Dots2, P::DoublePress),
+        ("dots_2_long_press", S::Dots2, P::LongPress),
+        ("dots_2_long_release", S::Dots2, P::LongRelease),
     ];
 
-    if device_name == "small_bedroom:portable_button_panel" {
+    if device_name == "portable:ikea_symfonisk" {
         let action = map.get("action");
         // Ignore when it is Null for some reason
         // or an empty string......
@@ -64,10 +65,14 @@ pub(crate) fn portable_button_panel(
             .map(|action| {
                 action_reading_mapping
                     .iter()
-                    .find(|(a, _)| action == *a)
-                    .map(|(_, reading)| *reading)
-                    .map(small_bedroom::Reading::PortableButtonPanel)
-                    .map(protocol::Reading::SmallBedroom)
+                    .find(|(a, _, _)| action == *a)
+                    .map(|(_, specifier, press)| Reading {
+                        room: Room::Portable,
+                        node: Node::IkeaSymfonisk,
+                        device: Device::Button,
+                        device_specifier: *specifier,
+                        measurement: Measurement::IkeaButton(*press),
+                    })
                     .ok_or_eyre(
                         "every action should have a corrosponding reading",
                     )
@@ -295,8 +300,7 @@ fn json_to_f64(json: &Value) -> Result<f64> {
 }
 
 fn json_to_str(json: &Value) -> Result<&str> {
-    json
-        .as_str()
+    json.as_str()
         .ok_or_eyre("Must be a string")
         .with_note(|| format!("got: {json:?}"))
 }
