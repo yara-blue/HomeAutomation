@@ -3,7 +3,7 @@
 
 use core::fmt::Display;
 
-pub mod affector;
+pub mod action;
 pub mod press;
 mod device;
 mod error;
@@ -16,7 +16,7 @@ mod room;
 mod specifier;
 pub mod usb;
 
-pub use affector::{Affector, Action};
+pub use action::{Affector, Action};
 pub use device::Device;
 pub use device::Info as DeviceInfo;
 pub use error::Error;

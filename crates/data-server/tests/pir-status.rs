@@ -47,7 +47,7 @@ async fn run_server(
 async fn send_pir_active(data_port: u16) -> Result<Done> {
     tokio::time::sleep(Duration::from_millis(400)).await;
 
-    let list = protocol::affector::ListMessage::<50>::empty();
+    let list = protocol::action::ListMessage::<50>::empty();
     let handshake = protocol::Msg::AffectorList(list).encode();
 
     let mut conn = TcpStream::connect(("127.0.0.1", data_port)).await.unwrap();

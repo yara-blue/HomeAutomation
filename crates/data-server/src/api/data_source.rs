@@ -1,4 +1,4 @@
-use protocol::{affector, DecodeMsgError};
+use protocol::{action, DecodeMsgError};
 use reconnecting::SendError;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
@@ -30,7 +30,7 @@ impl Client {
         affectors: Vec<protocol::Affector>,
     ) -> Result<Self, Error> {
         let mut stream = TcpStream::connect(addr).await.map_err(Error::Connecting)?;
-        let mut list = protocol::affector::ListMessage::<50>::empty();
+        let mut list = protocol::action::ListMessage::<50>::empty();
 
         if affectors.len() > list.values.capacity() {
             return Err(Error::TooManyAffectors {
@@ -39,7 +39,7 @@ impl Client {
             });
         }
         for affector in affectors {
-            list.values.push(affector).expect("Is checked right above");
+            list.values.push(action).expect("Is checked right above");
         }
         let handshake = protocol::Msg::AffectorList(list);
         let handshake = handshake.encode();
@@ -97,13 +97,13 @@ pub enum ReceiveError {
     #[error("The connection was closed by the data-server")]
     ConnClosed,
     #[error("Could not deserialize")]
-    Deserialize(affector::DeserializeError),
+    Deserialize(action::DeserializeError),
 }
 
 pub struct Sender(OwnedWriteHalf);
 pub struct Receiver {
     reader: OwnedReadHalf,
-    decoder: affector::Decoder,
+    decoder: action::Decoder,
     buffer: Vec<u8>,
 }
 
@@ -111,7 +111,7 @@ impl Receiver {
     fn from_reader(reader: OwnedReadHalf) -> Self {
         Self {
             reader,
-            decoder: affector::Decoder::default(),
+            decoder: action::Decoder::default(),
             buffer: Vec::new(),
         }
     }

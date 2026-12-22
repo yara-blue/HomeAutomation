@@ -2,7 +2,7 @@ use crate::api::subscriber::SubMessage;
 use std::time::Duration;
 
 use super::{AffectorRegistar, Event};
-use protocol::affector::Action;
+use protocol::action::Action;
 use protocol::{Affector, Reading};
 use tokio::sync::mpsc;
 use tokio::time::{timeout_at, Instant};

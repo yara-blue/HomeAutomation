@@ -4,7 +4,7 @@ pub use client::Client;
 pub use client::Subscribed as SubscribedClient;
 use serde::{Deserialize, Serialize};
 
-pub use crate::server::affector::AffectorError;
+pub use crate::server::action::ActionError;
 pub mod client;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -18,7 +18,7 @@ pub enum Request {
 pub enum Response {
     Handshake,
     Error(ServerError),
-    Actuate(Result<(), AffectorError>),
+    Actuate(Result<(), ActionError>),
     ListAffectors(Vec<protocol::Affector>),
     SubUpdate(SubMessage),
     Subscribe,

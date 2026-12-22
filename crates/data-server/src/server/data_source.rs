@@ -17,7 +17,7 @@ use tokio::sync::mpsc::Sender;
 use super::Event;
 use tracing::{error, info, instrument, warn};
 
-use super::affector::{control_affectors, Registar};
+use super::action::{control_affectors, Registar};
 
 /// spawns tasks for all nodes that connect. Those tasks push the readings
 /// their nodes report into share and send relevant affector orders to the

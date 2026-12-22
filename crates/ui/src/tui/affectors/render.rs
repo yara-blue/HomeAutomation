@@ -1,5 +1,5 @@
 use core::iter;
-use protocol::affector;
+use protocol::action;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Modifier, Style, Stylize};
 use ratatui::text::Text;
@@ -46,8 +46,8 @@ pub(super) fn details(frame: &mut Frame, data: &mut AffectorState, top: Rect) {
             .expect("controls are never removed")
             .value
         {
-            affector::ControlValue::Trigger => "trigged",
-            affector::ControlValue::SetNum { .. } => "set",
+            action::ControlValue::Trigger => "trigged",
+            action::ControlValue::SetNum { .. } => "set",
         };
         let elapsed = crate::time::format::duration(at.elapsed().as_secs_f64());
         text.push(format!("\nwe last {input_action}: {elapsed} ago"));
@@ -76,7 +76,7 @@ pub(crate) fn controls(
     data: &mut &mut AffectorState,
     bottom: Rect,
 ) {
-    use affector::ControlValue as V;
+    use action::ControlValue as V;
 
     let controls = data.affector.controls();
     let constraints = iter::once(Constraint::Max(1))
@@ -154,7 +154,7 @@ pub(crate) fn footer(
 ) {
     let mut footer = Vec::new();
 
-    use affector::ControlValue as C;
+    use action::ControlValue as C;
     if let Some(AffectorState {
         affector,
         selected_control,

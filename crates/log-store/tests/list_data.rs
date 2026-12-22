@@ -44,7 +44,7 @@ async fn data_server(client_addr: impl Into<SocketAddr>, data_port: impl Into<So
 
 async fn send_sensor_values(data_port: u16, data_send: &Notify) {
     let mut conn = TcpStream::connect(("127.0.0.1", data_port)).await.unwrap();
-    let list = protocol::affector::ListMessage::<50>::empty();
+    let list = protocol::action::ListMessage::<50>::empty();
     let handshake = protocol::Msg::AffectorList(list).encode();
     conn.write_all(&handshake).await.unwrap();
 
@@ -63,7 +63,7 @@ async fn send_sensor_values(data_port: u16, data_send: &Notify) {
 
 async fn send_sensor_errors(data_port: u16, data_send: &Notify) {
     let mut conn = TcpStream::connect(("127.0.0.1", data_port)).await.unwrap();
-    let list = protocol::affector::ListMessage::<50>::empty();
+    let list = protocol::action::ListMessage::<50>::empty();
     let handshake = protocol::Msg::AffectorList(list).encode();
     conn.write_all(&handshake).await.unwrap();
 

@@ -1,4 +1,4 @@
-use crate::affector;
+use crate::action;
 
 pub(crate) mod error;
 pub(crate) mod sensor;
@@ -8,7 +8,7 @@ pub(crate) mod sensor;
 pub enum Msg<const M: usize> {
     Readings(sensor::SensorMessage<M>),
     ErrorReport(error::ErrorReport),
-    AffectorList(affector::ListMessage<M>),
+    AffectorList(action::ListMessage<M>),
 }
 
 impl<const M: usize> Msg<M> {
@@ -27,7 +27,7 @@ impl<const M: usize> Msg<M> {
                 sensor::SensorMessage::<M>::ENCODED_SIZE,
                 error::ErrorReport::ENCODED_SIZE,
             ),
-            affector::ListMessage::<5>::ENCODED_SIZE,
+            action::ListMessage::<5>::ENCODED_SIZE,
         )
     }
 
@@ -54,7 +54,7 @@ impl<const M: usize> Msg<M> {
         } else if msg_type == Self::ERROR_REPORT {
             Ok(Self::ErrorReport(error::ErrorReport::decode(bytes)?))
         } else if msg_type == Self::AFFECTOR_LIST {
-            Ok(Self::AffectorList(affector::ListMessage::<M>::decode(
+            Ok(Self::AffectorList(action::ListMessage::<M>::decode(
                 bytes,
             )?))
         } else {

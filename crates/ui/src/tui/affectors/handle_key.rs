@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use crossterm::event::{KeyCode, KeyEvent};
-use protocol::affector::ControlValue as C;
+use protocol::action::ControlValue as C;
 use tokio::sync::mpsc;
 use tokio::sync::mpsc::error::TrySendError;
 use tracing::{error, warn};

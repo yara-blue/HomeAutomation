@@ -6,7 +6,7 @@ use color_eyre::Result;
 
 use crate::api::subscriber;
 
-use super::{affector::Registar, Event};
+use super::{action::Registar, Event};
 
 #[derive(Debug, Clone)]
 struct SubHandler {

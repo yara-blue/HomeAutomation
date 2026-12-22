@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::time::Instant;
 
 use crossterm::event::{KeyCode, KeyEvent};
-use protocol::{affector, Affector};
+use protocol::{action, Affector};
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::Frame;
 use tokio::sync::mpsc;
@@ -12,8 +12,8 @@ use crate::control;
 use crate::Update;
 
 use super::Theme;
-use protocol::affector::tree::Item;
-use protocol::affector::tree::Tree as AffectorTree;
+use protocol::action::tree::Item;
+use protocol::action::tree::Tree as AffectorTree;
 
 mod handle_key;
 mod render;
@@ -27,7 +27,7 @@ struct AffectorState {
     last_input: Option<Instant>,
     last_controlled_by: Option<String>,
     last_order_status: Option<control::AffectorStatus>,
-    info: affector::Info,
+    info: action::Info,
     device_broken: DeviceBroken,
 }
 
@@ -115,13 +115,13 @@ impl Tab {
             Update::SensorError(ref err) => {
                 let broken = err.device().info().affectors;
                 for affector in broken {
-                    self.mark_broken(affector);
+                    self.mark_broken(action);
                 }
                 Some(update)
             }
             Update::AffectorList(affectors) => {
                 for affector in affectors {
-                    self.add(&affector);
+                    self.add(&action);
                 }
                 None
             }
@@ -275,7 +275,7 @@ pub(crate) fn tree_key(affector: &protocol::Affector) -> TreeKey {
                 *byte = inner.branch_id();
                 inner
             }
-            Item::Leaf(affector::Info { .. }) => {
+            Item::Leaf(action::Info { .. }) => {
                 return key;
             }
         };

@@ -47,7 +47,7 @@ async fn run_server(
 async fn send_sensor_value(data_port: u16) -> Result<Done> {
     tokio::time::sleep(Duration::from_millis(400)).await;
 
-    let mut list = protocol::affector::ListMessage::<50>::empty();
+    let mut list = protocol::action::ListMessage::<50>::empty();
     list.values
         .push(protocol::Affector::LargeBedroom(
             large_bedroom::Affector::Bed(bed::Affector::Sps30FanClean),

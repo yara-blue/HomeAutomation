@@ -2,7 +2,7 @@ use rpc::client::RpcClient;
 use rpc::client::RpcError;
 use tokio::net::ToSocketAddrs;
 
-use super::AffectorError;
+use super::ActionError;
 use super::Request;
 use super::Response;
 
@@ -24,7 +24,7 @@ impl Client {
     pub async fn actuate_affector(
         &mut self,
         affector: protocol::Affector,
-    ) -> Result<(), Error<AffectorError>> {
+    ) -> Result<(), Error<ActionError>> {
         let request = Request::Actuate(affector);
         match self.0.send_receive(request.clone()).await? {
             Response::Actuate(res) => res.map_err(Error::Request),
@@ -37,7 +37,7 @@ impl Client {
 
     pub async fn list_affectors(
         &mut self,
-    ) -> Result<Vec<protocol::Affector>, Error<AffectorError>> {
+    ) -> Result<Vec<protocol::Affector>, Error<ActionError>> {
         let request = Request::ListAffectors;
         match self.0.send_receive(request.clone()).await? {
             Response::ListAffectors(list) => Ok(list),

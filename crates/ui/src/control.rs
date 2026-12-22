@@ -2,7 +2,7 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 use data_server::api::subscriber::client::Error;
-use data_server::api::subscriber::{AffectorError, Client};
+use data_server::api::subscriber::{ActionError, Client};
 use protocol::Affector;
 use std::sync::mpsc as std_mpsc;
 use tokio::sync::mpsc;
@@ -61,11 +61,11 @@ pub async fn watch_and_send(
                     connected_client = Some(client);
                     AffectorStatus::Send
                 }
-                Err(Error::Request(AffectorError::RateLimited)) => {
+                Err(Error::Request(ActionError::RateLimited)) => {
                     connected_client = Some(client);
                     AffectorStatus::RateLimited
                 }
-                Err(Error::Request(AffectorError::Offline)) => {
+                Err(Error::Request(ActionError::Offline)) => {
                     connected_client = Some(client);
                     AffectorStatus::NodeOffline
                 }
