@@ -11,7 +11,7 @@ use crate::{DecodeMsgError, Device, Node, Room, Specifier};
 #[cfg(feature = "alloc")]
 /// Unique Id for a specific action (not the affector)
 #[derive(Debug, Hash, PartialEq, Eq)]
-pub struct ActionId([crate::Id; 5]);
+pub struct ActionId([u8; 5]);
 
 // TODO: deduplicate with Reading (Location, Measurement/Affector?)
 #[derive(Debug, Clone, PartialEq, MaxSize, Serialize, Deserialize)]
@@ -27,6 +27,7 @@ impl Action {
     pub const ENCODED_SIZE: usize =
         Action::POSTCARD_MAX_SIZE + cobs_overhead(Affector::POSTCARD_MAX_SIZE);
 
+    #[cfg(feature = "alloc")]
     pub fn id(&self) -> ActionId {
         ActionId([
             self.room.id(),

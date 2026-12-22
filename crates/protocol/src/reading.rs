@@ -15,13 +15,14 @@ pub struct Reading {
 #[cfg(feature = "alloc")]
 /// Unique Id for a specific reading (not the value)
 #[derive(Debug, Hash, PartialEq, Eq)]
-pub struct ReadingId([crate::Id; 5]);
+pub struct ReadingId([u8; 5]);
 
 impl Reading {
     pub fn value_mut(&mut self) -> &mut Measurement {
         &mut self.measurement
     }
 
+    #[cfg(feature = "alloc")]
     pub fn id(&self) -> ReadingId {
         ReadingId([
             self.room.id(),

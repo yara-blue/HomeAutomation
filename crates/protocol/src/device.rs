@@ -4,7 +4,8 @@ use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Affector, Id, Measurement, press::{IkeaPress, Press},
+    press::{IkeaPress, Press},
+    Affector, Measurement,
 };
 
 #[derive(
@@ -41,8 +42,8 @@ impl core::fmt::Display for Device {
 }
 
 impl Device {
-    pub(crate) fn id(&self) -> Id {
-        self.clone() as Id
+    pub(crate) fn id(&self) -> u8 {
+        self.clone() as u8
     }
 
     /// Note the order in which the `affects_readings` occur is the order in which

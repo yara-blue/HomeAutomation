@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::any::Any;
 
 #[cfg(feature = "alloc")]
-use crate::{Id, Unit};
+use crate::Unit;
 use crate::{pir, press::IkeaPress};
 use crate::{press::Press, IsSameAs};
 
@@ -70,8 +70,8 @@ impl Measurement {
         self.info().resolution
     }
 
-    pub fn id(&self) -> Id {
-        MeasurementDiscriminants::from(self) as Id
+    pub fn id(&self) -> u8 {
+        MeasurementDiscriminants::from(self) as u8
     }
 
     fn value_mut(&mut self) -> &mut (dyn Any + 'static)

@@ -1,7 +1,7 @@
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
-use crate::{Device, Id, Specifier};
+use crate::{Device, Specifier};
 
 #[derive(Debug, Clone, Copy, PartialEq, MaxSize, Deserialize, Serialize)]
 #[repr(u8)]
@@ -12,6 +12,7 @@ pub enum Node {
 }
 
 impl Node {
+    #[cfg(feature = "alloc")]
     fn devices(&self) -> Vec<SpecifiedDevice> {
         use SpecifiedDevice as SD;
         match self {
@@ -29,8 +30,8 @@ impl Node {
         }
     }
 
-    pub(crate) fn id(&self) -> Id {
-        self.clone() as Id
+    pub(crate) fn id(&self) -> u8 {
+        self.clone() as u8
     }
 }
 
@@ -55,6 +56,7 @@ impl SpecifiedDevice {
     }
 }
 
+#[cfg(feature = "alloc")]
 fn n_buttons(number: u8) -> Vec<SpecifiedDevice> {
     (1..=number)
         .into_iter()

@@ -4,19 +4,19 @@
 use core::fmt::Display;
 
 pub mod action;
-pub mod press;
 mod device;
 mod error;
 pub mod measurement;
 mod msg;
 mod node;
 pub mod pir;
+pub mod press;
 mod reading;
 mod room;
 mod specifier;
 pub mod usb;
 
-pub use action::{Affector, Action};
+pub use action::{Action, Affector};
 pub use device::Device;
 pub use device::Info as DeviceInfo;
 pub use error::Error;
@@ -25,11 +25,11 @@ pub use msg::error::{make_error_string, ErrorReport, ErrorString};
 pub use msg::sensor::SensorMessage;
 pub use msg::{DecodeMsgError, Msg};
 pub use node::Node;
-pub use reading::{Reading, ReadingId};
+pub use reading::Reading;
+#[cfg(feature = "alloc")]
+pub use reading::ReadingId;
 pub use room::Room;
 pub use specifier::Specifier;
-
-type Id = u8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Unit {

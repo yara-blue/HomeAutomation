@@ -1,7 +1,8 @@
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
-use crate::{Id, Node};
+#[cfg(feature = "alloc")]
+use crate::Node;
 
 #[derive(Debug, Clone, Copy, PartialEq, MaxSize, Deserialize, Serialize)]
 #[repr(u8)]
@@ -15,6 +16,7 @@ pub enum Room {
 }
 
 impl Room {
+    #[cfg(feature = "alloc")]
     fn nodes(&self) -> Vec<Node> {
         match self {
             Room::Portable => vec![Node::IkeaSymfonisk],
@@ -31,7 +33,7 @@ impl Room {
         }
     }
 
-    pub(crate) fn id(&self) -> Id {
-        self.clone() as Id
+    pub(crate) fn id(&self) -> u8 {
+        self.clone() as u8
     }
 }
