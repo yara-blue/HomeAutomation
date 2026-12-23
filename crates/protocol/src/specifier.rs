@@ -26,6 +26,7 @@ pub enum Specifier {
     // Other
     Left = 7,
     Right = 8,
+    Unique = 9,
 }
 
 impl Specifier {

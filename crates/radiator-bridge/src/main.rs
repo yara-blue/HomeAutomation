@@ -27,8 +27,7 @@ struct Opt {
 }
 
 enum RelevantMsg {
-    SmallBedroom(f64),
-    LargeBedroom(f64),
+    WestOffice(f64),
 }
 
 #[derive(Debug, Default)]
@@ -101,16 +100,15 @@ async fn main() {
             .try_send(reading)
             .expect("reading_rx should keep up and never drop")
     };
-    let controller = Controller::start_bridge_with_reading_callback(
+    let _controller = Controller::start_bridge_with_reading_callback(
         args.mqtt_ip,
         "temp-bridge",
         callback,
     );
 
     let mut radiators = Radiators {
-        controller,
-        small_bedroom: RadiatorState::default(),
-        large_bedroom: RadiatorState::default(),
+        _controller,
+        west_office: RadiatorState::default(),
     };
 
     loop {
@@ -133,9 +131,8 @@ async fn main() {
 }
 
 struct Radiators {
-    controller: Controller,
-    small_bedroom: RadiatorState,
-    large_bedroom: RadiatorState,
+    _controller: Controller,
+    west_office: RadiatorState,
 }
 
 impl Radiators {
@@ -145,16 +142,9 @@ impl Radiators {
         };
 
         match relevant_msg {
-            RelevantMsg::SmallBedroom(temp) => {
-                if self.small_bedroom.should_update_given(temp) {
-                    self.controller
-                        .set_radiator_reference("small_bedroom:radiator", temp)
-                }
-            }
-            RelevantMsg::LargeBedroom(temp) => {
-                if self.large_bedroom.should_update_given(temp) {
-                    self.controller
-                        .set_radiator_reference("large_bedroom:radiator", temp)
+            RelevantMsg::WestOffice(temp) => {
+                if self.west_office.should_update_given(temp) {
+                    // update
                 }
             }
         }
@@ -168,19 +158,16 @@ enum Event {
 
 impl RelevantMsg {
     fn from(msg: M) -> Option<Self> {
-        use protocol::large_bedroom;
-        use protocol::large_bedroom::desk as ldesk;
-        use protocol::small_bedroom;
-        use protocol::small_bedroom::desk as sdesk;
-        use protocol::Reading;
+        use protocol::{Device, Measurement, Node, Reading, Room, Specifier};
 
         match msg {
-            M::Reading(Reading::LargeBedroom(
-                large_bedroom::Reading::Desk(ldesk::Reading::Temperature(temp)),
-            )) => Some(RelevantMsg::LargeBedroom(temp as f64)),
-            M::Reading(Reading::SmallBedroom(
-                small_bedroom::Reading::Desk(sdesk::Reading::Temperature(temp)),
-            )) => Some(RelevantMsg::SmallBedroom(temp as f64)),
+            M::Reading(Reading {
+                room: Room::WestOffice,
+                node: Node::WestOfficeDeskSensors,
+                device: Device::Bme280,
+                device_specifier: Specifier::Unique,
+                measurement: Measurement::Temperature(temp),
+            }) => Some(RelevantMsg::WestOffice(temp as f64)),
             M::ErrorReport(_)
             | M::Reading(_)
             | M::AffectorControlled { .. } => None,
