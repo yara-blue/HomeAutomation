@@ -163,13 +163,3 @@ fn _testing_ct_bri() -> (usize, f64) {
     }
     optimal
 }
-
-// fn handle_event(e: RelevantEvent) {
-//     use protocol::large_bedroom::DeskButton as D;
-//     use RelevantEvent as R;
-//
-//     match e {
-//         R::DeskButton(D::OneOfFour(p)) if p.is_long() => todo!(),
-//         unhandled => warn!("Unhandled button: {unhandled:?}"),
-//     }
-// }

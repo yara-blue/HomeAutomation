@@ -21,7 +21,6 @@ pub enum Event {
 #[derive(Clone)]
 pub(crate) struct RestrictedSystem {
     allowed_lights: Vec<&'static str>,
-    allowed_radiators: Vec<&'static str>,
     system: System,
 }
 
@@ -86,12 +85,6 @@ impl RestrictedSystem {
             }
         }
     }
-
-    async fn set_radiators_setpoint(&mut self, temperature: f64) {
-        for name in &self.allowed_radiators {
-            self.system.zigbee.set_radiator_setpoint(name, temperature);
-        }
-    }
 }
 
 #[derive(Default)]
@@ -137,19 +130,12 @@ pub fn start(
 
     let restricted = RestrictedSystem {
         system: system.clone(),
-        allowed_lights: vec![
-            "large_bedroom:cabinet",
-            "large_bedroom:ceiling",
-            "large_bedroom:desk",
-            "large_bedroom:wardrobe",
-            "large_bedroom:bed",
-        ],
-        allowed_radiators: vec!["large_bedroom:radiator"],
+        allowed_lights: vec![],
     };
     let ds = db
-        .open_tree("large_bedroom")
-        .wrap_err("Opening db subtree for large_bedroom")?;
-    tasks.spawn(rooms::large_bedroom::run(
+        .open_tree("east_bedroom")
+        .wrap_err("Opening db subtree for east_bedroom")?;
+    tasks.spawn(rooms::east_bedroom::run(
         rx1,
         sender.clone(),
         restricted,
@@ -164,7 +150,6 @@ pub fn start(
             "small_bedroom:piano",
             "small_bedroom:bookcase",
         ],
-        allowed_radiators: vec!["small_bedroom:radiator"],
     };
     let ds = db
         .open_tree("small_bedroom")
@@ -185,7 +170,6 @@ pub fn start(
             "kitchen:fridge",
             "kitchen:hallway",
         ],
-        allowed_radiators: vec![],
     };
     let ds = db
         .open_tree("kitchen")
@@ -199,7 +183,6 @@ pub fn start(
             "bathroom:ceiling",
             "toilet:ceiling",
         ],
-        allowed_radiators: vec![],
     };
     let ds = db
         .open_tree("entrance")
