@@ -1,7 +1,9 @@
 use postcard::experimental::max_size::MaxSize;
 use serde::{Deserialize, Serialize};
 
-use crate::{node::Node, room::Room, Device, Measurement, Specifier};
+use crate::{
+    node::Node, press::Press, room::Room, Device, Measurement, Specifier,
+};
 
 #[derive(Debug, Clone, PartialEq, MaxSize, Serialize, Deserialize)]
 pub struct Reading {
@@ -31,5 +33,17 @@ impl Reading {
             self.device_specifier.id(),
             self.measurement.id(),
         ])
+    }
+
+    pub fn match_button(&self) -> Option<(Specifier, Press)> {
+        match self {
+            Reading {
+                device: Device::Button,
+                device_specifier,
+                measurement: Measurement::Button(press),
+                ..
+            } => Some((*device_specifier, *press)),
+            _ => None,
+        }
     }
 }

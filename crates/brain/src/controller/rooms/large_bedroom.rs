@@ -2,6 +2,7 @@ use std::time::{Duration, SystemTime};
 
 use futures_concurrency::future::Race;
 use futures_util::FutureExt;
+use protocol::{Device, Node, Reading, Room, Specifier};
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
 use tokio::time::{sleep_until, Instant};
@@ -27,28 +28,21 @@ const INTERVAL: Duration = Duration::from_secs(5);
 #[derive(Debug)]
 enum RelevantEvent {
     WakeUp,
-    // WeightLeft(u32),
-    // WeightRight(u32),
-    // Brightness(f32), // millilux
-    DeskButton(protocol::large_bedroom::desk::Button),
-    BedButton(protocol::large_bedroom::bed::Button),
-    // BedButton(protocol::large_bedroom::bed::Button),
+    Sensor(Reading),
 }
 
+// TODO: define common for each room
 fn filter(event: Event) -> Option<RelevantEvent> {
-    use protocol::large_bedroom::bed::Reading as B;
-    use protocol::large_bedroom::desk::Reading as D;
-    use protocol::large_bedroom::Reading as R;
-    use protocol::Reading::LargeBedroom as LB;
     use Event::{Sensor, WakeupLB};
 
     Some(match event {
         WakeupLB => RelevantEvent::WakeUp,
-        Sensor(LB(R::Desk(D::Button(b)))) => RelevantEvent::DeskButton(b),
-        Sensor(LB(R::Bed(B::Button(b)))) => RelevantEvent::BedButton(b),
-        // Sensor(LB(R::Bed(B::Brightness(l)))) => RelevantEvent::Brightness(l),
-        // Sensor(LB(R::Bed(B::WeightLeft(w)))) => RelevantEvent::WeightLeft(w),
-        // Sensor(LB(R::Bed(B::WeightRight(w)))) => RelevantEvent::WeightRight(w),
+        Sensor(
+            reading @ Reading {
+                room: Room::EastBed,
+                ..
+            },
+        ) => RelevantEvent::Sensor(reading),
         _ => return None,
     })
 }
@@ -105,6 +99,7 @@ async fn update(system: &mut RestrictedSystem, state: &State) -> Option<State> {
             system.all_lamps_off().await;
             /* TODO: make states have destructors, maybe even remove enum in
              * favor of polymorphism?
+             */
         }
         State::Normal => {
             let (new_ct, new_bri) = optimal_ct_bri();
@@ -140,48 +135,43 @@ fn optimal_ct_bri() -> (usize, f64) {
 }
 
 fn handle_event(e: RelevantEvent) -> Option<State> {
-    // use protocol::large_bedroom::DeskButton;
-    // use RelevantEvent as R;
-
     match e {
         RelevantEvent::WakeUp => None,
-        // RelevantEvent::WeightLeft(_) => (),
-        // RelevantEvent::WeightRight(_) => (),
-        // RelevantEvent::Brightness(_) => (),
-        RelevantEvent::DeskButton(b) => handle_desk_button(b),
-        RelevantEvent::BedButton(b) => handle_bed_button(b),
-        // RelevantEvent::BedButton(_) => (),
-    }
-}
-
-fn handle_desk_button(
-    b: protocol::large_bedroom::desk::Button,
-) -> Option<State> {
-    use protocol::large_bedroom::desk::Button;
-
-    println!("button pressed: {b:?}");
-    match b {
-        Button::OneOfFour(press) if press.is_long() => Some(State::Off),
-        Button::OneOfFour(_) => Some(State::FadeOut(SystemTime::now())),
-        Button::TwoOfFour(press) if press.is_long() => Some(State::Bright),
-        Button::FourOfFour(press) if !press.is_long() => Some(State::Normal),
-        // Button::TwoOfFour(_) => todo!(),
-        // Button::ThreeOfFour(_) => todo!(),
-        // Button::OneOfThree(_) => todo!(),
-        // Button::TwoOfThree(_) => todo!(),
-        // Button::ThreeOfThree(_) => todo!(),
+        RelevantEvent::Sensor(
+            reading @ Reading {
+                node: Node::EastBedroomBed,
+                device: Device::Button,
+                ..
+            },
+        ) => handle_bed_button(reading),
         _ => None,
     }
 }
 
-fn handle_bed_button(b: protocol::large_bedroom::bed::Button) -> Option<State> {
-    use protocol::large_bedroom::bed::Button as B;
+// TODO: move to east office, presumably
+fn handle_desk_button(reading: Reading) -> Option<State> {
+    println!("button pressed: {reading:?}");
+    let Some((specifier, press)) = reading.match_button() else {
+        return None;
+    };
+    match specifier {
+        Specifier::Number(1) if press.is_long() => Some(State::Off),
+        Specifier::Number(1) => Some(State::FadeOut(SystemTime::now())),
+        Specifier::Number(2) if press.is_long() => Some(State::Bright),
+        Specifier::Number(4) if !press.is_long() => Some(State::Normal),
+        _ => None,
+    }
+}
 
-    println!("button pressed: {b:?}");
-    match b {
-        B::MiddleOuter(_) => Some(State::Bright),
-        B::MiddleInner(_) => Some(State::Normal),
-        B::MiddleCenter(_) => Some(State::FadeOut(SystemTime::now())),
+fn handle_bed_button(reading: Reading) -> Option<State> {
+    println!("button pressed: {reading:?}");
+    let Some((specifier, _press)) = reading.match_button() else {
+        return None;
+    };
+    match specifier {
+        Specifier::Number(1) => Some(State::Bright),
+        Specifier::Number(2) => Some(State::FadeOut(SystemTime::now())),
+        Specifier::Number(3) => Some(State::Normal),
         _ => None,
     }
 }

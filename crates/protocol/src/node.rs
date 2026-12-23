@@ -9,6 +9,7 @@ pub enum Node {
     WestOfficeDeskButtonPanel = 0,
     WestOfficeDeskSensors = 1,
     IkeaSymfonisk = 2,
+    EastBedroomBed = 3,
 }
 
 impl Node {
@@ -27,6 +28,7 @@ impl Node {
                 SD::button(Specifier::Dots1),
                 SD::button(Specifier::Dots2),
             ],
+            Node::EastBedroomBed => n_buttons(8),
         }
     }
 
